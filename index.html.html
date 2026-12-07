@@ -1,0 +1,2261 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GradeSmart UFCI-MG | Planejador Oficial 2027-1 — Engenharia de Computação</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.25); }
+    ::-webkit-scrollbar-thumb { background: rgba(99, 102, 241, 0.45); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(99, 102, 241, 0.75); }
+    .no-select { user-select: none; -webkit-user-select: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- Toast Flutuante -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Cabeçalho -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-white/90 dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-600 to-cyan-500 flex items-center justify-center text-white font-bold shadow-lg shadow-indigo-500/25 shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-xl font-extrabold tracking-tight bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-400 bg-clip-text text-transparent">
+              GradeSmart UFCI-MG
+            </h1>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/25">
+              Eng. Computação • Campus Leopoldina • 2027-1
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">
+            Matriz oficial (1º ao 10º + Optativas), pré/co-requisitos e oferta real 2027-1
+          </p>
+        </div>
+      </div>
+
+      <!-- Ações Globais -->
+      <div class="flex items-center gap-2">
+        <button onclick="exportBackup()" title="Exportar Backup JSON" class="p-2 sm:px-3 sm:py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          <span class="hidden md:inline">Backup</span>
+        </button>
+
+        <label title="Importar Backup JSON" class="cursor-pointer p-2 sm:px-3 sm:py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          <span class="hidden md:inline">Restaurar</span>
+          <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="importBackup(event)" />
+        </label>
+
+        <button onclick="resetToDefault2027()" title="Restaurar Padrão 2027-1" class="p-2 sm:px-3 sm:py-1.5 rounded-lg text-xs font-medium bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/20 flex items-center gap-1 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          <span class="hidden xl:inline">Padrão 2027-1</span>
+        </button>
+
+        <button onclick="toggleTheme()" title="Alternar Tema" class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition">
+          <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navegação por Abas + Indicadores -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-slate-200/70 dark:border-slate-800/70">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between py-2 gap-2">
+        <nav class="flex overflow-x-auto gap-1.5 py-1" aria-label="Abas principais">
+          <button onclick="switchTab('tab-subjects')" id="btn-tab-subjects" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-2 transition">
+            <span>1. Meu Histórico & Matriz</span>
+            <span id="badge-completed-count" class="px-2 py-0.5 text-xs rounded-full bg-indigo-500/20 text-indigo-400">0</span>
+          </button>
+
+          <button onclick="switchTab('tab-offerings')" id="btn-tab-offerings" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-2 transition">
+            <span>2. Oferta 2027-1</span>
+            <span id="badge-offerings-count" class="px-2 py-0.5 text-xs rounded-full bg-cyan-500/20 text-cyan-400">0</span>
+          </button>
+
+          <button onclick="switchTab('tab-blocked')" id="btn-tab-blocked" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-2 transition">
+            <span>3. Horários Indisponíveis</span>
+            <span id="badge-blocked-count" class="px-2 py-0.5 text-xs rounded-full bg-rose-500/20 text-rose-400">0</span>
+          </button>
+
+          <button onclick="switchTab('tab-solver')" id="btn-tab-solver" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-2 transition">
+            <span>4. Gerador de Grades</span>
+            <span id="badge-results-count" class="px-2 py-0.5 text-xs rounded-full bg-emerald-500/20 text-emerald-400">0</span>
+          </button>
+        </nav>
+
+        <div class="hidden xl:flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span>Liberadas p/ cursar: <strong id="stat-eligible-courses" class="text-slate-800 dark:text-slate-200">0</strong></span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-cyan-500"></span>
+            <span>Turmas 2027-1 disponíveis: <strong id="stat-viable-offerings" class="text-slate-800 dark:text-slate-200">0</strong></span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span>Prioritárias: <strong id="stat-priority-count" class="text-slate-800 dark:text-slate-200">0</strong></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ========================================================= -->
+    <!-- ABA 1: MEU HISTÓRICO & MATRIZ CURRICULAR                  -->
+    <!-- ========================================================= -->
+    <section id="tab-subjects" class="tab-panel space-y-6">
+      <!-- Barra de Progresso e Controles Rápidos -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white">
+              Matriz Curricular Oficial — Engenharia de Computação (UFCI-MG)
+            </h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+              Marque as disciplinas em que você <strong>já foi aprovado(a)</strong>. O sistema valida pré-requisitos e co-requisitos automaticamente.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="clearCompletedSubjects()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition">
+              Limpar Aprovações
+            </button>
+            <button onclick="openSubjectModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white flex items-center gap-1.5 shadow-sm transition">
+              <span>+ Nova Disciplina</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Barra de Progresso de Carga Horária -->
+        <div class="bg-slate-50 dark:bg-slate-950 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-1.5">
+            <span class="font-semibold text-slate-700 dark:text-slate-300">
+              Progresso nas Obrigatórias (1º ao 10º Período):
+              <strong id="progress-hours-text" class="text-indigo-500 font-mono ml-1">0h / 3270h</strong>
+            </span>
+            <span id="progress-percent-text" class="font-mono font-bold text-emerald-500">0%</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div id="progress-bar-fill" class="h-full bg-gradient-to-r from-indigo-500 via-violet-500 to-emerald-500 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Aprovação Rápida por Período -->
+        <div class="space-y-2">
+          <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">
+            Atalhos para aprovar um período inteiro de uma vez (clique para alternar):
+          </div>
+          <div id="quick-semester-buttons" class="flex flex-wrap gap-1.5">
+            <!-- Renderizado via JS -->
+          </div>
+        </div>
+
+        <!-- Filtros de Período e Busca -->
+        <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="flex flex-col sm:flex-row gap-2 flex-1">
+            <div class="relative flex-1 max-w-md">
+              <input type="text" id="subject-search" oninput="renderCurriculum()" placeholder="Buscar por código ou nome (ex: G03POOB, Cálculo, IA)..." class="w-full pl-9 pr-4 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            </div>
+
+            <select id="semester-filter" onchange="renderCurriculum()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="ALL">Todos os Períodos + Optativas</option>
+              <option value="MANDATORY">Apenas Obrigatórias (1º ao 10º)</option>
+              <option value="1">1º Período</option>
+              <option value="2">2º Período</option>
+              <option value="3">3º Período</option>
+              <option value="4">4º Período</option>
+              <option value="5">5º Período</option>
+              <option value="6">6º Período</option>
+              <option value="7">7º Período</option>
+              <option value="8">8º Período</option>
+              <option value="9">9º Período</option>
+              <option value="10">10º Período</option>
+              <option value="0">Optativas</option>
+            </select>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/25 font-medium">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Aprovada
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/25 font-medium">
+              <span class="w-2 h-2 rounded-full bg-indigo-500"></span> Liberada
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-500/15 text-slate-600 dark:text-slate-400 border border-slate-500/25 font-medium">
+              <span class="w-2 h-2 rounded-full bg-slate-400"></span> Bloqueada
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grade Curricular -->
+      <div id="curriculum-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        <!-- Renderizado via JS -->
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ABA 2: OFERTA DE TURMAS 2027-1 & ELEGIBILIDADE            -->
+    <!-- ========================================================= -->
+    <section id="tab-offerings" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Coluna Esquerda: Adicionar / Importar -->
+        <div class="lg:col-span-1 space-y-6">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <h3 class="text-base font-bold text-slate-900 dark:text-white mb-1">Adicionar Turma na Oferta</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">
+              Suporta horários simples (<code class="font-mono text-indigo-400">24M34</code>) ou compostos (<code class="font-mono text-indigo-400">36T12 5T34</code>).
+            </p>
+
+            <form onsubmit="handleAddOffering(event)" class="space-y-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Disciplina</label>
+                <select id="offering-subject-select" required class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </select>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Turma</label>
+                  <input type="text" id="offering-class-code" value="T01" required class="w-full px-3 py-2 rounded-xl text-xs font-mono uppercase bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Horário SIGAA</label>
+                  <input type="text" id="offering-sigaa-time" required placeholder="24M34" oninput="previewSigaaCode(this.value)" class="w-full px-3 py-2 rounded-xl text-xs font-mono uppercase bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Vagas</label>
+                  <input type="number" id="offering-seats" value="30" min="1" max="200" class="w-full px-3 py-2 rounded-xl text-xs font-mono bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                </div>
+              </div>
+
+              <div id="sigaa-live-preview" class="text-xs px-3 py-2 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20 font-medium">
+                Digite um código SIGAA para traduzir os horários...
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Departamento / Docente</label>
+                <input type="text" id="offering-dept" placeholder="Ex: DECOMLP" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+              </div>
+
+              <button type="submit" class="w-full py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-500/20 transition">
+                + Cadastrar Turma
+              </button>
+            </form>
+          </div>
+
+          <!-- Importação em Lote -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <h3 class="text-base font-bold text-slate-900 dark:text-white mb-1">Importar em Lote (SIGAA)</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">
+              Formato: <code class="font-mono text-cyan-400">CODIGO | TURMA | HORARIO | DEPTO | VAGAS</code>
+            </p>
+            <textarea id="bulk-sigaa-textarea" rows="4" placeholder="G03SOPE1.03 | T02 | 35T12 | DECOMLP | 25" class="w-full p-3 rounded-xl text-xs font-mono bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-cyan-500"></textarea>
+            <div class="flex gap-2 mt-3">
+              <button onclick="parseBulkOfferings()" class="flex-1 py-2 rounded-xl text-xs font-semibold bg-cyan-600 hover:bg-cyan-500 text-white transition">
+                Importar Linhas
+              </button>
+              <button onclick="restoreOfficialOfferings2027()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition">
+                Recarregar 2027-1
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Coluna Direita: Lista de Turmas 2027-1 -->
+        <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900 dark:text-white">Turmas Ofertadas — Semestre 2027-1</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">
+                Use <strong>★ Prioritária</strong> para fixar matérias na grade ou desative turmas que não deseja cursar.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <input type="text" id="offerings-search" oninput="renderOfferings()" placeholder="Filtrar turma..." class="px-3 py-1.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 w-36 sm:w-44" />
+              <select id="offerings-filter" onchange="renderOfferings()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                <option value="ALL">Todas (64)</option>
+                <option value="VIABLE">✅ Disponíveis (Elegível + Livre)</option>
+                <option value="ELIGIBLE">🔓 Liberadas por Pré-req</option>
+                <option value="PRIORITY">★ Apenas Prioritárias</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="offerings-list" class="space-y-2.5 overflow-y-auto max-h-[720px] pr-1">
+            <!-- Renderizado via JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ABA 3: MEUS HORÁRIOS INDISPONÍVEIS                        -->
+    <!-- ========================================================= -->
+    <section id="tab-blocked" class="tab-panel hidden space-y-6">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white">Meus Horários Indisponíveis (Tabela Oficial UFCI-MG)</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+              Clique ou arraste nos blocos abaixo para marcar os horários em que você <strong>não pode ter aula</strong> (ônibus, treino, trabalho, IC).
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="quickBlock('M1')" class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-300 border border-rose-500/30 transition">
+              Bloquear M1 (07:00–07:50)
+            </button>
+            <button onclick="quickBlock('MORNING')" class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-300 border border-rose-500/30 transition">
+              Bloquear Manhã Inteira
+            </button>
+            <button onclick="quickBlock('AFTERNOON')" class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-300 border border-rose-500/30 transition">
+              Bloquear Tarde Inteira
+            </button>
+            <button onclick="quickBlock('NIGHT')" class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-300 border border-rose-500/30 transition">
+              Bloquear Noite (N1–N4)
+            </button>
+            <button onclick="quickBlock('SATURDAY')" class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-300 border border-rose-500/30 transition">
+              Bloquear Sábado
+            </button>
+            <button onclick="clearBlockedSlots()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition">
+              Limpar Tudo
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800 no-select">
+          <table class="w-full text-xs text-center border-collapse">
+            <thead>
+              <tr class="bg-slate-100 dark:bg-slate-950 text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-slate-800">
+                <th class="p-2.5 text-left font-bold w-36">Horário UFCI-MG</th>
+                <th class="p-2.5 font-bold cursor-pointer hover:text-indigo-400" onclick="toggleDayColumn(2)">Segunda (2)</th>
+                <th class="p-2.5 font-bold cursor-pointer hover:text-indigo-400" onclick="toggleDayColumn(3)">Terça (3)</th>
+                <th class="p-2.5 font-bold cursor-pointer hover:text-indigo-400" onclick="toggleDayColumn(4)">Quarta (4)</th>
+                <th class="p-2.5 font-bold cursor-pointer hover:text-indigo-400" onclick="toggleDayColumn(5)">Quinta (5)</th>
+                <th class="p-2.5 font-bold cursor-pointer hover:text-indigo-400" onclick="toggleDayColumn(6)">Sexta (6)</th>
+                <th class="p-2.5 font-bold cursor-pointer hover:text-indigo-400" onclick="toggleDayColumn(7)">Sábado (7)</th>
+              </tr>
+            </thead>
+            <tbody id="blocked-grid-body">
+              <!-- Renderizado via JS -->
+            </tbody>
+          </table>
+        </div>
+        <p class="text-[11px] text-slate-400 mt-2">
+          Dica: Clique no nome de um dia (ex: "Sexta (6)") ou no código do horário à esquerda (ex: "M1 07:00 - 07:50") para alternar a coluna ou linha inteira.
+        </p>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ABA 4: GERADOR DE GRADES (SOLVER BACKTRACKING)            -->
+    <!-- ========================================================= -->
+    <section id="tab-solver" class="tab-panel hidden space-y-6">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white">Gerador de Grades 2027-1 (Otimização por Restrições)</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400">
+              Combina turmas disponíveis sem choque de horário, validando pré-requisitos, co-requisitos e suas restrições pessoais.
+            </p>
+          </div>
+          <button onclick="runScheduleSolver(true)" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-2 transition shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            <span>Recalcular Combinações</span>
+          </button>
+        </div>
+
+        <!-- Parâmetros do Solver -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Carga Horária Mínima</label>
+            <select id="solver-min-hours" onchange="runScheduleSolver()" class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+              <option value="30">Mínimo 30h (1 matéria)</option>
+              <option value="60">Mínimo 60h</option>
+              <option value="120">Mínimo 120h</option>
+              <option value="180" selected>Mínimo 180h</option>
+              <option value="240">Mínimo 240h</option>
+              <option value="300">Mínimo 300h</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Carga Horária Máxima</label>
+            <select id="solver-max-hours" onchange="runScheduleSolver()" class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+              <option value="180">Máximo 180h</option>
+              <option value="240">Máximo 240h</option>
+              <option value="300">Máximo 300h</option>
+              <option value="360" selected>Máximo 360h</option>
+              <option value="420">Máximo 420h</option>
+              <option value="480">Máximo 480h</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Máx. de Disciplinas</label>
+            <select id="solver-max-courses" onchange="runScheduleSolver()" class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+              <option value="3">Até 3 matérias</option>
+              <option value="4">Até 4 matérias</option>
+              <option value="5">Até 5 matérias</option>
+              <option value="6" selected>Até 6 matérias</option>
+              <option value="7">Até 7 matérias</option>
+              <option value="8">Até 8 matérias</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Critério de Ordenação</label>
+            <select id="solver-sort-by" onchange="runScheduleSolver()" class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+              <option value="MAX_HOURS">1. Maior carga horária (Avançar rápido)</option>
+              <option value="MIN_DAYS">2. Menos dias na semana (Economizar viagem)</option>
+              <option value="MIN_GAPS">3. Menos janelas vagas entre aulas</option>
+              <option value="BALANCED" selected>4. Equilíbrio (Horas + Dias + Janelas)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Fixar Disciplina Extra</label>
+            <select id="solver-required-subject" onchange="runScheduleSolver()" class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+              <option value="">Nenhuma extra (Usar ★ Prioritárias)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Opção de Co-requisitos e Resumo de Prioritárias -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 text-xs">
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none text-slate-700 dark:text-slate-300 font-medium">
+            <input type="checkbox" id="solver-enforce-coreqs" checked onchange="runScheduleSolver()" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700" />
+            <span>Exigir co-requisitos obrigatórios juntos na mesma grade (caso ainda não aprovados)</span>
+          </label>
+
+          <div id="active-priorities-banner" class="text-amber-600 dark:text-amber-400 font-semibold">
+            <!-- Preenchido via JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Estado Vazio -->
+      <div id="solver-empty-state" class="hidden bg-white dark:bg-slate-900 rounded-2xl p-10 border border-slate-200 dark:border-slate-800 text-center space-y-3">
+        <div class="w-12 h-12 rounded-2xl bg-amber-500/15 text-amber-500 flex items-center justify-center mx-auto">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        </div>
+        <h3 class="text-base font-bold text-slate-900 dark:text-white">Nenhuma grade encontrada com os parâmetros atuais</h3>
+        <p class="text-sm text-slate-500 dark:text-slate-400 max-w-lg mx-auto">
+          Tente reduzir a <strong>Carga Horária Mínima</strong>, verificar se duas matérias marcadas como <strong>★ Prioritárias</strong> possuem choque de horário entre si ou liberar alguns blocos na aba de <strong>Horários Indisponíveis</strong>.
+        </p>
+      </div>
+
+      <!-- Resultados + Grade Visual -->
+      <div id="solver-results-layout" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 space-y-3">
+          <div class="flex items-center justify-between px-1">
+            <span id="solver-summary-text" class="text-xs font-semibold text-slate-500 dark:text-slate-400">
+              Combinações encontradas
+            </span>
+          </div>
+          <div id="combinations-list" class="space-y-3 max-h-[820px] overflow-y-auto pr-1">
+            <!-- Cards via JS -->
+          </div>
+        </div>
+
+        <div class="lg:col-span-7">
+          <div id="selected-schedule-detail" class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm sticky top-24">
+            <!-- Grade semanal detalhada via JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal: Adicionar ou Editar Disciplina (Pré-requisitos / Co-requisitos) -->
+  <div id="subject-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="subject-modal-title" class="text-lg font-bold text-slate-900 dark:text-white">Editar Disciplina</h3>
+        <button onclick="closeSubjectModal()" class="text-slate-400 hover:text-slate-200 text-lg">✕</button>
+      </div>
+      <form onsubmit="handleSaveSubject(event)" class="space-y-3">
+        <input type="hidden" id="modal-subj-is-edit" value="false" />
+        <div class="grid grid-cols-3 gap-3">
+          <div class="col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Código SIGAA</label>
+            <input type="text" id="modal-subj-code" required placeholder="Ex: G03RNAR0.02" class="w-full px-3 py-2 rounded-xl text-sm font-mono uppercase bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Período (0 = Opt.)</label>
+            <input type="number" id="modal-subj-semester" min="0" max="12" value="0" required class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div class="col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Nome da Disciplina</label>
+            <input type="text" id="modal-subj-name" required class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Carga Horária (h)</label>
+            <input type="number" id="modal-subj-hours" min="15" max="300" step="15" value="60" required class="w-full px-3 py-2 rounded-xl text-sm font-mono bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+            Pré-requisitos (Códigos separados por vírgula)
+          </label>
+          <input type="text" id="modal-subj-prereqs" placeholder="Ex: G03APCO0.01, G03EDOR0.01" class="w-full px-3 py-2 rounded-xl text-sm font-mono uppercase bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+            Co-requisitos (Códigos separados por vírgula)
+          </label>
+          <input type="text" id="modal-subj-coreqs" placeholder="Ex: G03FMEC0.01" class="w-full px-3 py-2 rounded-xl text-sm font-mono uppercase bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3">
+          <button type="button" onclick="closeSubjectModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white">Salvar Alterações</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Rodapé -->
+  <footer class="border-t border-slate-200 dark:border-slate-800/80 py-4 px-4 text-center text-xs text-slate-500 dark:text-slate-400">
+    GradeSmart UFCI-MG • Engenharia de Computação (Campus Leopoldina) • Grade Oficial 2027-1 • Dados salvos localmente no navegador.
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT: DADOS OFICIAIS UFCI-MG 2027-1 & MOTOR CSP     -->
+  <!-- ========================================================= -->
+  <script>
+    /**
+     * 1. HORÁRIOS OFICIAIS DA UFCI-MG (EXATOS DA TABELA DO CAMPUS LEOPOLDINA)
+     */
+    const DAYS_MAP = { 2: 'Seg', 3: 'Ter', 4: 'Qua', 5: 'Qui', 6: 'Sex', 7: 'Sáb' };
+    const DAYS_FULL = {
+      2: 'Segunda-feira',
+      3: 'Terça-feira',
+      4: 'Quarta-feira',
+      5: 'Quinta-feira',
+      6: 'Sexta-feira',
+      7: 'Sábado'
+    };
+
+    const TIME_SLOTS = [
+      { id: 'M1', shift: 'Manhã', label: 'M1', time: '07:00 - 07:50', order: 1 },
+      { id: 'M2', shift: 'Manhã', label: 'M2', time: '07:50 - 08:40', order: 2 },
+      { id: 'M3', shift: 'Manhã', label: 'M3', time: '09:00 - 09:50', order: 3 },
+      { id: 'M4', shift: 'Manhã', label: 'M4', time: '09:50 - 10:40', order: 4 },
+      { id: 'M5', shift: 'Manhã', label: 'M5', time: '10:40 - 11:30', order: 5 },
+      { id: 'M6', shift: 'Manhã', label: 'M6', time: '11:30 - 12:20', order: 6 },
+      // Intervalo Oficial de Almoço: 12:20 - 13:20
+      { id: 'T1', shift: 'Tarde', label: 'T1', time: '13:20 - 14:10', order: 7 },
+      { id: 'T2', shift: 'Tarde', label: 'T2', time: '14:10 - 15:00', order: 8 },
+      { id: 'T3', shift: 'Tarde', label: 'T3', time: '15:20 - 16:10', order: 9 },
+      { id: 'T4', shift: 'Tarde', label: 'T4', time: '16:10 - 17:00', order: 10 },
+      { id: 'T5', shift: 'Tarde', label: 'T5', time: '17:00 - 17:50', order: 11 },
+      { id: 'T6', shift: 'Tarde', label: 'T6', time: '17:50 - 18:40', order: 12 },
+      { id: 'N1', shift: 'Noite', label: 'N1', time: '19:00 - 19:50', order: 13 },
+      { id: 'N2', shift: 'Noite', label: 'N2', time: '19:50 - 20:40', order: 14 },
+      { id: 'N3', shift: 'Noite', label: 'N3', time: '20:50 - 21:40', order: 15 },
+      { id: 'N4', shift: 'Noite', label: 'N4', time: '21:40 - 22:30', order: 16 }
+    ];
+
+    const SLOT_ORDER_MAP = Object.fromEntries(TIME_SLOTS.map(s => [s.id, s.order]));
+
+    const COURSE_COLORS = [
+      { bg: 'bg-indigo-500/20', border: 'border-indigo-500/50', text: 'text-indigo-200', lightText: 'text-indigo-900', badge: 'bg-indigo-600' },
+      { bg: 'bg-cyan-500/20', border: 'border-cyan-500/50', text: 'text-cyan-200', lightText: 'text-cyan-900', badge: 'bg-cyan-600' },
+      { bg: 'bg-emerald-500/20', border: 'border-emerald-500/50', text: 'text-emerald-200', lightText: 'text-emerald-900', badge: 'bg-emerald-600' },
+      { bg: 'bg-amber-500/20', border: 'border-amber-500/50', text: 'text-amber-200', lightText: 'text-amber-900', badge: 'bg-amber-600' },
+      { bg: 'bg-violet-500/20', border: 'border-violet-500/50', text: 'text-violet-200', lightText: 'text-violet-900', badge: 'bg-violet-600' },
+      { bg: 'bg-pink-500/20', border: 'border-pink-500/50', text: 'text-pink-200', lightText: 'text-pink-900', badge: 'bg-pink-600' },
+      { bg: 'bg-teal-500/20', border: 'border-teal-500/50', text: 'text-teal-200', lightText: 'text-teal-900', badge: 'bg-teal-600' },
+      { bg: 'bg-orange-500/20', border: 'border-orange-500/50', text: 'text-orange-200', lightText: 'text-orange-900', badge: 'bg-orange-600' }
+    ];
+
+    /**
+     * 2. MATRIZ CURRICULAR OFICIAL COMPLETA (1º AO 10º PERÍODO + OPTATIVAS)
+     */
+    const DEFAULT_CURRICULUM = [
+      // 1º Período
+      { code: 'G03APCO0.01', name: 'ALGORITMOS E PROGRAMAÇÃO DE COMPUTADORES', semester: 1, hours: 60, prereqs: [], coreqs: [] },
+      { code: 'G03CFVR0.01', name: 'CÁLCULO COM FUNÇÕES DE UMA VARIÁVEL REAL', semester: 1, hours: 90, prereqs: [], coreqs: [] },
+      { code: 'G03CSPEC1.01', name: 'CONTEXTO SOCIAL E PROFISSIONAL DA ENGENHARIA DA COMPUTAÇÃO', semester: 1, hours: 30, prereqs: [], coreqs: [] },
+      { code: 'G03GAAL0.01', name: 'GEOMETRIA ANALÍTICA E ÁLGEBRA LINEAR', semester: 1, hours: 60, prereqs: [], coreqs: [] },
+      { code: 'G03IEEC0.01', name: 'INTRODUÇÃO À EXPERIMENTAÇÃO EM ENGENHARIA DE COMPUTAÇÃO', semester: 1, hours: 30, prereqs: [], coreqs: [] },
+      { code: 'G03IINS1.01', name: 'INGLÊS INSTRUMENTAL I', semester: 1, hours: 30, prereqs: [], coreqs: [] },
+      { code: 'G03LFCO0.01', name: 'LÓGICA E FUNDAMENTOS PARA COMPUTAÇÃO', semester: 1, hours: 60, prereqs: [], coreqs: [] },
+
+      // 2º Período
+      { code: 'G03AEDA0.01', name: 'ALGORITMOS E ESTRUTURAS DE DADOS', semester: 2, hours: 60, prereqs: ['G03APCO0.01'], coreqs: [] },
+      { code: 'G03CFVV1.01', name: 'CÁLCULO COM FUNÇÕES DE VÁRIAS VARIÁVEIS I', semester: 2, hours: 60, prereqs: ['G03CFVR0.01', 'G03GAAL0.01'], coreqs: [] },
+      { code: 'G03DWEB1.01', name: 'DESENVOLVIMENTO WEB I', semester: 2, hours: 30, prereqs: ['G03APCO0.01'], coreqs: [] },
+      { code: 'G03FEME0.01', name: 'FÍSICA EXPERIMENTAL - MECÂNICA', semester: 2, hours: 30, prereqs: [], coreqs: ['G03FMEC0.01'] },
+      { code: 'G03FMEC0.01', name: 'FUNDAMENTOS DE MECÂNICA', semester: 2, hours: 60, prereqs: ['G03CFVR0.01', 'G03GAAL0.01'], coreqs: [] },
+      { code: 'G03ISER0.01', name: 'INTEGRAÇÃO E SÉRIES', semester: 2, hours: 60, prereqs: ['G03CFVR0.01'], coreqs: [] },
+      { code: 'G03MDIS0.02', name: 'MATEMÁTICA DISCRETA', semester: 2, hours: 60, prereqs: ['G03LFCO0.01'], coreqs: [] },
+
+      // 3º Período
+      { code: 'G03BDAD0.02', name: 'BANCO DE DADOS', semester: 3, hours: 60, prereqs: ['G03APCO0.01'], coreqs: ['G03POOB0.01'] },
+      { code: 'G03CFVV2.01', name: 'CÁLCULO COM FUNÇÕES DE VÁRIAS VARIÁVEIS II', semester: 3, hours: 60, prereqs: ['G03CFVV1.01', 'G03ISER0.01'], coreqs: [] },
+      { code: 'G03EDOR0.01', name: 'EQUAÇÕES DIFERENCIAIS ORDINÁRIAS', semester: 3, hours: 60, prereqs: ['G03CFVV1.01', 'G03ISER0.01'], coreqs: [] },
+      { code: 'G03ESTA0.01', name: 'ESTATÍSTICA', semester: 3, hours: 60, prereqs: ['G03ISER0.01'], coreqs: [] },
+      { code: 'G03FEOF0.01', name: 'FÍSICA EXPERIMENTAL - OSCILAÇÕES, FLUIDOS E TERMODINÂMICA-(OFT)', semester: 3, hours: 30, prereqs: [], coreqs: ['G03FOFT0.01'] },
+      { code: 'G03FOFT0.01', name: 'FUNDAMENTOS DE OSCILAÇÕES, FLUIDOS E TERMODINÂMICA', semester: 3, hours: 60, prereqs: ['G03FMEC0.01'], coreqs: ['G03EDOR0.01', 'G03FEOF0.01'] },
+      { code: 'G03FTEC0.01', name: 'FILOSOFIA DA TECNOLOGIA', semester: 3, hours: 30, prereqs: [], coreqs: [] },
+      { code: 'G03POOB0.01', name: 'PROGRAMAÇÃO ORIENTADA A OBJETOS', semester: 3, hours: 60, prereqs: ['G03APCO0.01'], coreqs: [] },
+
+      // 4º Período
+      { code: 'G03ACEL1.01', name: 'ANÁLISE DE CIRCUITOS ELÉTRICOS I', semester: 4, hours: 60, prereqs: [], coreqs: ['G03FEEL0.01'] },
+      { code: 'G03ALIN0.01', name: 'ÁLGEBRA LINEAR', semester: 4, hours: 60, prereqs: ['G03GAAL0.01'], coreqs: [] },
+      { code: 'G03APAL0.01', name: 'ANÁLISE E PROJETO DE ALGORITMOS', semester: 4, hours: 60, prereqs: ['G03MDIS0.02', 'G03AEDA0.01', 'G03POOB0.01'], coreqs: [] },
+      { code: 'G03DWEB2.01', name: 'DESENVOLVIMENTO WEB II', semester: 4, hours: 60, prereqs: ['G03DWEB1.01', 'G03BDAD0.02', 'G03POOB0.01'], coreqs: [] },
+      { code: 'G03FEEL0.01', name: 'FÍSICA EXPERIMENTAL - ELETROMAGNETISMO', semester: 4, hours: 30, prereqs: [], coreqs: ['G03FELE0.01'] },
+      { code: 'G03FELE0.01', name: 'FUNDAMENTOS DE ELETROMAGNETISMO', semester: 4, hours: 60, prereqs: ['G03FOFT0.01', 'G03CFVV2.01'], coreqs: ['G03FEEL0.01'] },
+
+      // 5º Período
+      { code: 'G03ELET1.01', name: 'ELETRÔNICA I', semester: 5, hours: 60, prereqs: ['G03ACEL1.01'], coreqs: [] },
+      { code: 'G03ESOF1.02', name: 'ENGENHARIA DE SOFTWARE I', semester: 5, hours: 60, prereqs: ['G03DWEB2.01'], coreqs: [] },
+      { code: 'G03LCEL0.01', name: 'LABORATÓRIO DE CIRCUITOS ELÉTRICOS', semester: 5, hours: 30, prereqs: ['G03ACEL1.01'], coreqs: [] },
+      { code: 'G03LELE1.01', name: 'LABORATÓRIO DE ELETRÔNICA I', semester: 5, hours: 30, prereqs: [], coreqs: ['G03ELET1.01'] },
+      { code: 'G03LSDI0.01', name: 'LABORATÓRIO DE SISTEMAS DIGITAIS', semester: 5, hours: 30, prereqs: [], coreqs: ['G03SDIG0.01'] },
+      { code: 'G03MNUM1.02', name: 'MÉTODOS NUMÉRICOS I', semester: 5, hours: 60, prereqs: ['G03APCO0.01', 'G03EDOR0.01'], coreqs: [] },
+      { code: 'G03SDIG0.01', name: 'SISTEMAS DIGITAIS', semester: 5, hours: 60, prereqs: [], coreqs: ['G03ELET1.01'] },
+      { code: 'G03SOPE1.03', name: 'SISTEMAS OPERACIONAIS I', semester: 5, hours: 60, prereqs: [], coreqs: [] },
+
+      // 6º Período
+      { code: 'G03ESOF2.02', name: 'ENGENHARIA DE SOFTWARE II', semester: 6, hours: 60, prereqs: ['G03ESOF1.02'], coreqs: [] },
+      { code: 'G03LFAU0.02', name: 'LINGUAGENS FORMAIS E AUTÔMATOS', semester: 6, hours: 60, prereqs: ['G03MDIS0.02', 'G03APAL0.01'], coreqs: [] },
+      { code: 'G03MCIE0.01', name: 'METODOLOGIA CIENTÍFICA', semester: 6, hours: 30, prereqs: [], coreqs: [] },
+      { code: 'G03OCOM0.02', name: 'ORGANIZAÇÃO DE COMPUTADORES', semester: 6, hours: 60, prereqs: ['G03SDIG0.01', 'G03LSDI0.01'], coreqs: [] },
+      { code: 'G03PDMO0.01', name: 'PROGRAMAÇÃO PARA DISPOSITIVOS MÓVEIS', semester: 6, hours: 60, prereqs: ['G03DWEB2.01'], coreqs: [] },
+      { code: 'G03RCOMP0.03', name: 'REDES DE COMPUTADORES', semester: 6, hours: 60, prereqs: [], coreqs: [] },
+
+      // 7º Período
+      { code: 'G03ACOM0.02', name: 'ARQUITETURA DE COMPUTADORES', semester: 7, hours: 60, prereqs: ['G03OCOM0.02'], coreqs: [] },
+      { code: 'G03AGRA0.02', name: 'ALGORITMOS EM GRAFOS', semester: 7, hours: 60, prereqs: ['G03APAL0.01'], coreqs: [] },
+      { code: 'G03ISOC0.01', name: 'INTRODUÇÃO À SOCIOLOGIA', semester: 7, hours: 30, prereqs: [], coreqs: [] },
+      { code: 'G03LSTR0.03', name: 'LABORATÓRIO DE SISTEMAS DE TEMPO REAL', semester: 7, hours: 30, prereqs: [], coreqs: ['G03STRE0.03'] },
+      { code: 'G03SDIS0.03', name: 'SISTEMAS DISTRIBUÍDOS', semester: 7, hours: 60, prereqs: ['G03RCOMP0.03', 'G03SOPE1.03'], coreqs: [] },
+      { code: 'G03STRE0.03', name: 'SISTEMAS DE TEMPO REAL', semester: 7, hours: 30, prereqs: ['G03SOPE1.03'], coreqs: [] },
+      { code: 'G03TCOM0.02', name: 'TEORIA DA COMPUTAÇÃO', semester: 7, hours: 60, prereqs: ['G03LFAU0.02'], coreqs: [] },
+
+      // 8º Período
+      { code: 'G03COMP0.02', name: 'COMPILADORES', semester: 8, hours: 60, prereqs: ['G03TCOM0.02'], coreqs: [] },
+      { code: 'G03EMNE0.01', name: 'EMPREENDEDORISMO E MODELO DE NEGÓCIOS', semester: 8, hours: 30, prereqs: [], coreqs: [] },
+      { code: 'G03GAMB0.01', name: 'GESTÃO AMBIENTAL', semester: 8, hours: 30, prereqs: [], coreqs: [] },
+      { code: 'G03IART0.02', name: 'INTELIGÊNCIA ARTIFICIAL', semester: 8, hours: 60, prereqs: ['G03AGRA0.02'], coreqs: [] },
+      { code: 'G03LPSE0.01', name: 'LABORATÓRIO DE PROGRAMAÇÃO DE SISTEMAS EMBARCADOS', semester: 8, hours: 30, prereqs: [], coreqs: ['G03PSEM0.01'] },
+      { code: 'G03PAOR0.01', name: 'PSICOLOGIA APLICADA ÀS ORGANIZAÇÕES', semester: 8, hours: 30, prereqs: [], coreqs: [] },
+      { code: 'G03PSEM0.01', name: 'PROGRAMAÇÃO DE SISTEMAS EMBARCADOS', semester: 8, hours: 30, prereqs: ['G03ELET1.01', 'G03SDIG0.01'], coreqs: [] },
+
+      // 9º Período
+      { code: 'G03MPEC0.01', name: 'METODOLOGIA DA PESQUISA - ENG COMPUTAÇÃO - LP', semester: 9, hours: 30, prereqs: [], coreqs: [] },
+      { code: 'G03TCC01.01', name: 'TRABALHO DE CONCLUSÃO DE CURSO I', semester: 9, hours: 15, prereqs: [], coreqs: [] },
+
+      // 10º Período
+      { code: 'G03ECOB1.01', name: 'ESTÁGIO CURRICULAR OBRIGATÓRIO - ENGENHARIA DE COMPUTAÇÃO', semester: 10, hours: 195, prereqs: [], coreqs: [] },
+      { code: 'G03ESUP1.02', name: 'ESTÁGIO SUPERVISIONADO - ENGENHARIA DE COMPUTAÇÃO', semester: 10, hours: 15, prereqs: [], coreqs: [] },
+      { code: 'G03TCC02.01', name: 'TRABALHO DE CONCLUSÃO DE CURSO II', semester: 10, hours: 15, prereqs: ['G03TCC01.01'], coreqs: [] },
+
+      // Optativas (semester: 0)
+      { code: 'G03ACEL2.01', name: 'ANÁLISE DE CIRCUITOS ELÉTRICOS II', semester: 0, hours: 60, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'G03BDIC0.02', name: 'BANCO DE DADOS PARA INTERNET DAS COISAS', semester: 0, hours: 45, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'G03CAUT1.02', name: 'CONTROLE AUTOMÁTICO I', semester: 0, hours: 90, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'G03CAUT2.02', name: 'CONTROLE AUTOMÁTICO II', semester: 0, hours: 60, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'G03CEVO0.02', name: 'COMPUTAÇÃO EVOLUCIONISTA', semester: 0, hours: 60, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'G03CFVC0.01', name: 'CÁLCULO COM FUNÇÕES DE UMA VARIÁVEL COMPLEXA', semester: 0, hours: 60, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'G03CGRA0.02', name: 'COMPUTAÇÃO GRÁFICA', semester: 0, hours: 60, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'G03DASI0.01', name: 'DESENVOLVIMENTO ÁGIL DE SISTEMAS', semester: 0, hours: 30, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'G03EAAU0.01', name: 'ECONOMIA APLICADA À AUTOMAÇÃO', semester: 0, hours: 60, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'G03EAPR0.01', name: 'ELETRÔNICA APLICADA A PROJETOS', semester: 0, hours: 60, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'G03EDPA0.01', name: 'EQUAÇÕES DIFERENCIAIS PARCIAIS', semester: 0, hours: 60, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'G03ELET2.01', name: 'ELETRÔNICA II', semester: 0, hours: 60, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'G03EPOT0.01', name: 'ELETRÔNICA DE POTÊNCIA', semester: 0, hours: 60, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'G03FAGRO0.01', name: 'FUNDAMENTOS DO AGRONEGÓCIO', semester: 0, hours: 30, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'G03FFMO0.01', name: 'FUNDAMENTOS DE FÍSICA MODERNA', semester: 0, hours: 60, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'G03FSSI0.01', name: 'FUNDAMENTOS DE SINAIS E SISTEMAS', semester: 0, hours: 60, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'G03IADM0.01', name: 'INTRODUÇÃO À ADMINISTRAÇÃO', semester: 0, hours: 30, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'G03IDIR0.02', name: 'INTRODUÇÃO AO DIREITO', semester: 0, hours: 30, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'G03IESE0.02', name: 'INTRODUÇÃO À ENGENHARIA DE SEGURANÇA', semester: 0, hours: 30, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'G03IICO0.02', name: 'INTRODUÇÃO À INTERNET DAS COISAS', semester: 0, hours: 45, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'G03IIND0.02', name: 'INSTRUMENTAÇÃO INDUSTRIAL', semester: 0, hours: 60, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'G03IINS2.01', name: 'INGLÊS INSTRUMENTAL II', semester: 0, hours: 30, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'G03LCAU1.01', name: 'LABORATÓRIO DE CONTROLE AUTOMÁTICO I', semester: 0, hours: 30, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'G03LCAU2.01', name: 'LABORATÓRIO DE CONTROLE AUTOMÁTICO II', semester: 0, hours: 30, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'G03LEPO0.01', name: 'LABORATÓRIO DE ELETRÔNICA DE POTÊNCIA', semester: 0, hours: 30, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'G03LIBR1.02', name: 'LIBRAS I', semester: 0, hours: 30, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'G03LIBR2.02', name: 'LIBRAS II', semester: 0, hours: 30, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'G03LIIN0.01', name: 'LABORATÓRIO DE INSTRUMENTAÇÃO INDUSTRIAL', semester: 0, hours: 30, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'G03LPRO0.02', name: 'LINGUAGENS DE PROGRAMAÇÃO', semester: 0, hours: 60, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'G03LQUI0.01', name: 'LABORATÓRIO DE QUÍMICA', semester: 0, hours: 30, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'G03MADE0.02', name: 'MODELAGEM E AVALIAÇÃO DE DESEMPENHO', semester: 0, hours: 60, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'G03MCCE0.01', name: 'MODELAGEM E CONTROLE DE CONVERSORES ESTÁTICOS', semester: 0, hours: 60, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'G03MELE0.01', name: 'MATERIAIS ELÉTRICOS', semester: 0, hours: 30, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'G03MNUM2.02', name: 'MÉTODOS NUMÉRICOS II', semester: 0, hours: 30, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'G03NQIN0.01', name: 'NORMALIZAÇÃO E QUALIDADE INDUSTRIAL', semester: 0, hours: 30, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'G03OEMP0.01', name: 'ORGANIZAÇÃO EMPRESARIAL', semester: 0, hours: 30, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'G03PDIM0.02', name: 'PROCESSAMENTO DIGITAL DE IMAGENS', semester: 0, hours: 60, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'G03POPE0.02', name: 'PESQUISA OPERACIONAL', semester: 0, hours: 60, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'G03QUIM0.01', name: 'QUÍMICA', semester: 0, hours: 60, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'G03RNAR0.02', name: 'REDES NEURAIS ARTIFICIAIS', semester: 0, hours: 60, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'G03RSSF0.02', name: 'REDES DE SENSORES SEM FIO', semester: 0, hours: 60, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'G03SOPE2.03', name: 'SISTEMAS OPERACIONAIS II', semester: 0, hours: 30, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'G08IECO0.01', name: 'INTRODUÇÃO À ECONOMIA', semester: 0, hours: 30, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'GT03ELE003.1', name: 'TÓPICOS ESPECIAIS EM ELETRÔNICA: PROJETOS MICROCONTROLADOS COM INTERFACE DE REDE DE DADOS WIFI E ETHERNET', semester: 0, hours: 30, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'GT03ESB001.1', name: 'TÓPICOS ESPECIAIS EM ENGENHARIA DE SOFTWARE E BANCO DE DADOS: DESIGN DE INTERFACES E USABILIDADE', semester: 0, hours: 30, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'GT03ESB003.1', name: 'TÓPICOS ESPECIAIS EM ENGENHARIA DE SOFTWARE E BANCO DE DADOS: DESENVOLVIMENTO WEB FRONTEND', semester: 0, hours: 30, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'GT03ESB004.1', name: 'TÓPICOS ESPECIAIS EM ENGENHARIA DE SOFTWARE E BANCO DE DADOS: PADRÕES DE PROJETO', semester: 0, hours: 60, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'GT03FEC001.1', name: 'TÓPICOS ESPECIAIS EM FUNDAMENTOS DE ENGENHARIA DE COMPUTAÇÃO: PROGRAMAÇÃO COMPETITIVA', semester: 0, hours: 60, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'GT03FEC002.1', name: 'TÓPICOS ESPECIAIS EM FUNDAMENTOS DE ENGENHARIA DE COMPUTAÇÃO: MODELAGEM COMPUTACIONAL', semester: 0, hours: 60, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'GT03FEC003.1', name: 'TÓPICOS ESPECIAIS EM FUNDAMENTOS DE ENGENHARIA DE COMPUTAÇÃO: COMPUTAÇÃO PARALELA', semester: 0, hours: 30, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'GT03PPF001.1', name: 'TÓPICOS ESPECIAIS EM PRÁTICA PROFISSIONAL E FORMAÇÃO DIVERSIFICADA: DESENVOLVIMENTO DE JOGOS I', semester: 0, hours: 30, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'GT03PPF005.1', name: 'TÓPICOS ESPECIAIS EM PRÁTICA PROFISSIONAL E FORMAÇÃO DIVERSIFICADA: DESENVOLVIMENTO DE JOGOS II', semester: 0, hours: 30, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'GT03PPF006.1', name: 'TÓPICOS ESPECIAIS EM PRÁTICA PROFISSIONAL E FORMAÇÃO DIVERSIFICADA: PRÁTICAS PROFISSIONAIS EM DESENVOLVIMENTO DE SISTEMAS', semester: 0, hours: 90, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'GT03PPF008.1', name: 'TÓPICOS ESPECIAIS EM PRÁTICA PROFISSIONAL E FORMAÇÃO DIVERSIFICADA: AVALIAÇÃO DE COMPETÊNCIAS EM ENGENHARIA DE COMPUTAÇÃO', semester: 0, hours: 30, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'GT03RSD001.1', name: 'TÓPICOS ESPECIAIS EM REDES E SISTEMAS DISTRIBUÍDOS: INTRODUÇÃO À INTERNET DAS COISAS', semester: 0, hours: 45, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'GT03RSD002.1', name: 'TÓPICOS ESPECIAIS EM REDES E SISTEMAS DISTRIBUÍDOS: COMPUTAÇÃO EM NUVEM', semester: 0, hours: 45, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'GT03RSD003.1', name: 'TÓPICOS ESPECIAIS EM REDES E SISTEMAS DISTRIBUÍDOS: SEGURANÇA E AUDITORIA EM SISTEMAS DE INFORMAÇÃO', semester: 0, hours: 30, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'GT03SIN003.1', name: 'TÓPICOS ESPECIAIS EM SISTEMAS INTELIGENTES: META-HEURÍSTICAS', semester: 0, hours: 60, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'GT03SIN004.1', name: 'TÓPICOS ESPECIAIS EM SISTEMAS INTELIGENTES: BIOINFORMÁTICA', semester: 0, hours: 60, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'GT03SIN005.1', name: 'TÓPICOS ESPECIAIS EM SISTEMAS INTELIGENTES: APRENDIZADO DE MÁQUINA', semester: 0, hours: 60, prereqs: [], coreqs: [], isOptative: true },
+      { code: 'GT03SIN006.1', name: 'TÓPICOS ESPECIAIS EM SISTEMAS INTELIGENTES: TÉCNICAS AVANÇADAS DE COMPUTAÇÃO EVOLUCIONISTA', semester: 0, hours: 60, prereqs: [], coreqs: [], isOptative: true }
+    ];
+
+    /**
+     * 3. TODAS AS 64 TURMAS REGULARES OFERTADAS EM 2027-1 (EXATAS DAS IMAGENS DO SIGAA)
+     */
+    const DEFAULT_OFFERINGS_2027_1 = [
+      { id: 'off-01', subjectCode: 'G03ACEL2.01', classCode: 'T01', sigaaTime: '36T12', seats: 30, dept: 'DEELP', enabled: true },
+      { id: 'off-02', subjectCode: 'G03ACOM0.02', classCode: 'T01', sigaaTime: '24M34', seats: 14, dept: 'DECOMLP', enabled: true },
+      { id: 'off-03', subjectCode: 'G03AEDA0.01', classCode: 'T01', sigaaTime: '4M56 5M12', seats: 24, dept: 'DECOMLP', enabled: true },
+      { id: 'off-04', subjectCode: 'G03AGRA0.02', classCode: 'T01', sigaaTime: '23T34', seats: 14, dept: 'DECOMLP', enabled: true },
+      { id: 'off-05', subjectCode: 'G03ALIN0.01', classCode: 'T01', sigaaTime: '35M56', seats: 40, dept: 'DFGLP', enabled: true },
+      { id: 'off-06', subjectCode: 'G03APAL0.01', classCode: 'T01', sigaaTime: '36M34', seats: 14, dept: 'DECOMLP', enabled: true },
+      { id: 'off-07', subjectCode: 'G03APCO0.01', classCode: 'T01', sigaaTime: '46T12', seats: 24, dept: 'DECOMLP', enabled: true },
+      { id: 'off-08', subjectCode: 'G03APCO0.01', classCode: 'T02', sigaaTime: '2T12 5T56', seats: 24, dept: 'DECOMLP', enabled: true },
+      { id: 'off-09', subjectCode: 'G03APCO0.01', classCode: 'T03', sigaaTime: '6M56 4T12', seats: 24, dept: 'DECOMLP', enabled: true },
+      { id: 'off-10', subjectCode: 'G03BDAD0.02', classCode: 'T01', sigaaTime: '2T34 4T56', seats: 24, dept: 'DECOMLP', enabled: true },
+      { id: 'off-11', subjectCode: 'G03CFVR0.01', classCode: 'T01', sigaaTime: '36T12 5T34', seats: 33, dept: 'DFGLP', enabled: true },
+      { id: 'off-12', subjectCode: 'G03CFVR0.01', classCode: 'T02', sigaaTime: '36T12 5T34', seats: 37, dept: 'DFGLP', enabled: true },
+      { id: 'off-13', subjectCode: 'G03CFVV1.01', classCode: 'T01', sigaaTime: '2M56 4M34', seats: 33, dept: 'DFGLP', enabled: true },
+      { id: 'off-14', subjectCode: 'G03CFVV1.01', classCode: 'T02', sigaaTime: '2M34 4M56', seats: 33, dept: 'DFGLP', enabled: true },
+      { id: 'off-15', subjectCode: 'G03CFVV2.01', classCode: 'T01', sigaaTime: '35T12', seats: 33, dept: 'DFGLP', enabled: true },
+      { id: 'off-16', subjectCode: 'G03COMP0.02', classCode: 'T01', sigaaTime: '24T56', seats: 14, dept: 'DECOMLP', enabled: true },
+      { id: 'off-17', subjectCode: 'G03CSPEC1.01', classCode: 'T01', sigaaTime: '2T56', seats: 33, dept: 'DECOMLP', enabled: true },
+      { id: 'off-18', subjectCode: 'G03DWEB1.01', classCode: 'T01', sigaaTime: '5M56', seats: 24, dept: 'DECOMLP', enabled: true },
+      { id: 'off-19', subjectCode: 'G03DWEB2.01', classCode: 'T01', sigaaTime: '2M34 3M12', seats: 20, dept: 'DECOMLP', enabled: true },
+      { id: 'off-20', subjectCode: 'G03EDOR0.01', classCode: 'T01', sigaaTime: '3T56 6T34', seats: 33, dept: 'DFGLP', enabled: true },
+      { id: 'off-21', subjectCode: 'G03ELET1.01', classCode: 'T01', sigaaTime: '24T56', seats: 30, dept: 'DEELP', enabled: true },
+      { id: 'off-22', subjectCode: 'G03EMNE0.01', classCode: 'T01', sigaaTime: '3T34', seats: 33, dept: 'DEMLP', enabled: true },
+      { id: 'off-23', subjectCode: 'G03ESOF2.02', classCode: 'T01', sigaaTime: '45M34', seats: 14, dept: 'DECOMLP', enabled: true },
+      { id: 'off-24', subjectCode: 'G03ESOF2.02', classCode: 'T02', sigaaTime: '4M34 6T12', seats: 20, dept: 'DECOMLP', enabled: true },
+      { id: 'off-25', subjectCode: 'G03ESTA0.01', classCode: 'T01', sigaaTime: '2M34 5M56', seats: 33, dept: 'DFGLP', enabled: true },
+      { id: 'off-26', subjectCode: 'G03FEEL0.01', classCode: 'T01', sigaaTime: '4M56', seats: 12, dept: 'DFGLP', enabled: true },
+      { id: 'off-27', subjectCode: 'G03FELE0.01', classCode: 'T01', sigaaTime: '2M56 4M12', seats: 33, dept: 'DFGLP', enabled: true },
+      { id: 'off-28', subjectCode: 'G03FEME0.01', classCode: 'T01', sigaaTime: '2M56', seats: 10, dept: 'DFGLP', enabled: true },
+      { id: 'off-29', subjectCode: 'G03FEME0.01', classCode: 'T02', sigaaTime: '5M34', seats: 10, dept: 'DFGLP', enabled: true },
+      { id: 'off-30', subjectCode: 'G03FEOF0.01', classCode: 'T01', sigaaTime: '2T12', seats: 10, dept: 'DFGLP', enabled: true },
+      { id: 'off-31', subjectCode: 'G03FMEC0.01', classCode: 'T01', sigaaTime: '23M12', seats: 35, dept: 'DFGLP', enabled: true },
+      { id: 'off-32', subjectCode: 'G03FOFT0.01', classCode: 'T01', sigaaTime: '3T34 4T12', seats: 33, dept: 'DFGLP', enabled: true },
+      { id: 'off-33', subjectCode: 'G03FTEC0.01', classCode: 'T01', sigaaTime: '5M34', seats: 40, dept: 'DFGLP', enabled: true },
+      { id: 'off-34', subjectCode: 'G03GAAL0.01', classCode: 'T01', sigaaTime: '2T34 4T12', seats: 36, dept: 'DFGLP', enabled: true },
+      { id: 'off-35', subjectCode: 'G03GAMB0.01', classCode: 'T01', sigaaTime: '4M34', seats: 38, dept: 'DFGLP', enabled: true },
+      { id: 'off-36', subjectCode: 'G03IART0.02', classCode: 'T01', sigaaTime: '2T34 4T12', seats: 14, dept: 'DECOMLP', enabled: true },
+      { id: 'off-37', subjectCode: 'G03IEEC0.01', classCode: 'T01', sigaaTime: '4T56', seats: 15, dept: 'DEELP', enabled: true },
+      { id: 'off-38', subjectCode: 'G03IEEC0.01', classCode: 'T02', sigaaTime: '5T56', seats: 15, dept: 'DEELP', enabled: true },
+      { id: 'off-39', subjectCode: 'G03IINS1.01', classCode: 'T01', sigaaTime: '5T12', seats: 33, dept: 'DFGLP', enabled: true },
+      { id: 'off-40', subjectCode: 'G03IINS2.01', classCode: 'T01', sigaaTime: '5T34', seats: 33, dept: 'DFGLP', enabled: true },
+      { id: 'off-41', subjectCode: 'G03ISER0.01', classCode: 'T01', sigaaTime: '36M34', seats: 46, dept: 'DFGLP', enabled: true },
+      { id: 'off-42', subjectCode: 'G03ISOC0.01', classCode: 'T01', sigaaTime: '5T56', seats: 38, dept: 'DFGLP', enabled: true },
+      { id: 'off-43', subjectCode: 'G03LCEL0.01', classCode: 'T01', sigaaTime: '5M56', seats: 12, dept: 'DEELP', enabled: true },
+      { id: 'off-44', subjectCode: 'G03LELE1.01', classCode: 'T01', sigaaTime: '2M56', seats: 12, dept: 'DEELP', enabled: true },
+      { id: 'off-45', subjectCode: 'G03LFAU0.02', classCode: 'T01', sigaaTime: '2M34 4T12', seats: 33, dept: 'DECOMLP', enabled: true },
+      { id: 'off-46', subjectCode: 'G03LFCO0.01', classCode: 'T01', sigaaTime: '36T34', seats: 33, dept: 'DECOMLP', enabled: true },
+      { id: 'off-47', subjectCode: 'G03LPSE0.01', classCode: 'T01', sigaaTime: '6T34', seats: 12, dept: 'DEELP', enabled: true },
+      { id: 'off-48', subjectCode: 'G03LSDI0.01', classCode: 'T01', sigaaTime: '3M34', seats: 12, dept: 'DEELP', enabled: true },
+      { id: 'off-49', subjectCode: 'G03LSTR0.03', classCode: 'T01', sigaaTime: '6M34', seats: 20, dept: 'DEELP', enabled: true },
+      { id: 'off-50', subjectCode: 'G03MCIE0.01', classCode: 'T01', sigaaTime: '5M12', seats: 33, dept: 'DFGLP', enabled: true },
+      { id: 'off-51', subjectCode: 'G03MDIS0.02', classCode: 'T01', sigaaTime: '36M56', seats: 35, dept: 'DFGLP', enabled: true },
+      { id: 'off-52', subjectCode: 'G03MNUM1.02', classCode: 'T01', sigaaTime: '3M56 6M34', seats: 14, dept: 'DECOMLP', enabled: true },
+      { id: 'off-53', subjectCode: 'G03MPEC0.01', classCode: 'T01', sigaaTime: '4T12', seats: 33, dept: 'DECOMLP', enabled: true },
+      { id: 'off-54', subjectCode: 'G03OCOM0.02', classCode: 'T01', sigaaTime: '2M56 4T56', seats: 33, dept: 'DECOMLP', enabled: true },
+      { id: 'off-55', subjectCode: 'G03PAOR0.01', classCode: 'T01', sigaaTime: '2M56', seats: 40, dept: 'DEMLP', enabled: true },
+      { id: 'off-56', subjectCode: 'G03PDMO0.01', classCode: 'T01', sigaaTime: '45M56', seats: 20, dept: 'DECOMLP', enabled: true },
+      { id: 'off-57', subjectCode: 'G03POOB0.01', classCode: 'T01', sigaaTime: '5T34 6T12', seats: 20, dept: 'DECOMLP', enabled: true },
+      { id: 'off-58', subjectCode: 'G03PSEM0.01', classCode: 'T01', sigaaTime: '6T12', seats: 30, dept: 'DEELP', enabled: true },
+      { id: 'off-59', subjectCode: 'G03RCOMP0.03', classCode: 'T01', sigaaTime: '3T56 5T12', seats: 20, dept: 'DECOMLP', enabled: true },
+      { id: 'off-60', subjectCode: 'G03SDIG0.01', classCode: 'T01', sigaaTime: '35T34', seats: 30, dept: 'DEELP', enabled: true },
+      { id: 'off-61', subjectCode: 'G03SDIS0.03', classCode: 'T01', sigaaTime: '23T56', seats: 14, dept: 'DECOMLP', enabled: true },
+      { id: 'off-62', subjectCode: 'G03SOPE1.03', classCode: 'T01', sigaaTime: '6M56 4T12', seats: 14, dept: 'DECOMLP', enabled: true },
+      { id: 'off-63', subjectCode: 'G03STRE0.03', classCode: 'T01', sigaaTime: '5T12', seats: 30, dept: 'DEELP', enabled: true },
+      { id: 'off-64', subjectCode: 'G03TCOM0.02', classCode: 'T01', sigaaTime: '24M56', seats: 33, dept: 'DECOMLP', enabled: true }
+    ];
+
+    /**
+     * 4. ESTADO GLOBAL (PERSISTÊNCIA EM LOCALSTORAGE v2)
+     */
+    const STORAGE_KEY = 'gradesmart_ufci_v2';
+
+    let state = {
+      curriculum: [],
+      completedCodes: [],
+      priorityCodes: [],
+      offerings: [],
+      blockedSlots: [],
+      generatedCombinations: [],
+      selectedCombinationIndex: 0,
+      activeTab: 'tab-subjects'
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state.curriculum = parsed.curriculum || JSON.parse(JSON.stringify(DEFAULT_CURRICULUM));
+          state.completedCodes = parsed.completedCodes || [];
+          state.priorityCodes = parsed.priorityCodes || [];
+          state.offerings = parsed.offerings || JSON.parse(JSON.stringify(DEFAULT_OFFERINGS_2027_1));
+          state.blockedSlots = parsed.blockedSlots || [];
+        } else {
+          state.curriculum = JSON.parse(JSON.stringify(DEFAULT_CURRICULUM));
+          state.completedCodes = [];
+          state.priorityCodes = [];
+          state.offerings = JSON.parse(JSON.stringify(DEFAULT_OFFERINGS_2027_1));
+          state.blockedSlots = [];
+          saveState();
+        }
+      } catch (e) {
+        console.error('Erro ao ler localStorage:', e);
+        state.curriculum = JSON.parse(JSON.stringify(DEFAULT_CURRICULUM));
+        state.completedCodes = [];
+        state.priorityCodes = [];
+        state.offerings = JSON.parse(JSON.stringify(DEFAULT_OFFERINGS_2027_1));
+        state.blockedSlots = [];
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          curriculum: state.curriculum,
+          completedCodes: state.completedCodes,
+          priorityCodes: state.priorityCodes,
+          offerings: state.offerings,
+          blockedSlots: state.blockedSlots
+        }));
+      } catch (e) {
+        console.error('Erro ao salvar estado:', e);
+      }
+    }
+
+    /**
+     * 5. PARSER NATIVO DE CÓDIGOS SIGAA (COM HORÁRIOS EXATOS DA UFCI-MG)
+     */
+    function parseSigaaTime(sigaaStr) {
+      if (!sigaaStr || typeof sigaaStr !== 'string') {
+        return { valid: false, slots: [], readable: 'Horário inválido' };
+      }
+
+      const cleaned = sigaaStr.toUpperCase().trim();
+      const tokens = cleaned.split(/[\s,;/]+/).filter(Boolean);
+      const parsedSlots = [];
+      const readableParts = [];
+      const regex = /^([2-7]+)([MTN])([1-6]+)$/;
+
+      for (const token of tokens) {
+        const match = token.match(regex);
+        if (!match) {
+          return { valid: false, slots: [], readable: `Formato inválido em "${token}" (Use ex: 24M34)` };
+        }
+
+        const daysDigits = [...new Set(match[1].split('').map(Number))];
+        const shift = match[2];
+        const periodDigits = [...new Set(match[3].split('').map(Number))].sort((a, b) => a - b);
+
+        const maxPeriod = shift === 'N' ? 4 : 6;
+        if (periodDigits.some(p => p < 1 || p > maxPeriod)) {
+          return { valid: false, slots: [], readable: `Turno ${shift} só aceita horários de 1 a ${maxPeriod}` };
+        }
+
+        const dayNames = daysDigits.map(d => DAYS_MAP[d]).join('/');
+        const slotLabels = periodDigits.map(p => `${shift}${p}`);
+        const firstTime = TIME_SLOTS.find(s => s.id === slotLabels[0])?.time.split(' - ')[0] || '';
+        const lastTime = TIME_SLOTS.find(s => s.id === slotLabels[slotLabels.length - 1])?.time.split(' - ')[1] || '';
+
+        readableParts.push(`${dayNames} ${firstTime}–${lastTime} (${slotLabels.join(',')})`);
+
+        for (const d of daysDigits) {
+          for (const p of periodDigits) {
+            const slotId = `${shift}${p}`;
+            const key = `${d}-${slotId}`;
+            if (!parsedSlots.some(s => s.key === key)) {
+              parsedSlots.push({ day: d, slot: slotId, key });
+            }
+          }
+        }
+      }
+
+      if (parsedSlots.length === 0) {
+        return { valid: false, slots: [], readable: 'Nenhum horário reconhecido' };
+      }
+
+      return {
+        valid: true,
+        slots: parsedSlots,
+        readable: readableParts.join(' • ')
+      };
+    }
+
+    /**
+     * 6. REGRAS DE PRÉ-REQUISITOS, CO-REQUISITOS E ELEGIBILIDADE
+     */
+    function getSubjectByCode(code) {
+      return state.curriculum.find(s => s.code === code);
+    }
+
+    function isSubjectCompleted(code) {
+      return state.completedCodes.includes(code);
+    }
+
+    function getMissingPrereqs(subject) {
+      if (!subject || !subject.prereqs) return [];
+      return subject.prereqs.filter(req => !state.completedCodes.includes(req));
+    }
+
+    function getPendingCoreqs(subject) {
+      if (!subject || !subject.coreqs) return [];
+      return subject.coreqs.filter(co => !state.completedCodes.includes(co));
+    }
+
+    function isSubjectEligible(subject) {
+      if (!subject) return false;
+      if (isSubjectCompleted(subject.code)) return false;
+      return getMissingPrereqs(subject).length === 0;
+    }
+
+    function getOfferingStatus(offering) {
+      const subject = getSubjectByCode(offering.subjectCode);
+      if (!subject) return { viable: false, reason: 'Disciplina não encontrada', type: 'ERROR' };
+
+      if (offering.enabled === false) {
+        return { viable: false, reason: 'Desativada pelo usuário', type: 'DISABLED' };
+      }
+
+      if (isSubjectCompleted(subject.code)) {
+        return { viable: false, reason: 'Já aprovada', type: 'COMPLETED' };
+      }
+
+      const missing = getMissingPrereqs(subject);
+      if (missing.length > 0) {
+        return { viable: false, reason: `Falta pré-req: ${missing.join(', ')}`, type: 'PREREQ' };
+      }
+
+      const parsed = parseSigaaTime(offering.sigaaTime);
+      if (!parsed.valid) {
+        return { viable: false, reason: 'Horário inválido', type: 'ERROR' };
+      }
+
+      const blockedSet = new Set(state.blockedSlots);
+      const conflicts = parsed.slots.filter(s => blockedSet.has(s.key));
+      if (conflicts.length > 0) {
+        const conflictNames = conflicts.map(c => `${DAYS_MAP[c.day]} ${c.slot}`).join(', ');
+        return { viable: false, reason: `Conflito: ${conflictNames}`, type: 'BLOCKED' };
+      }
+
+      return { viable: true, reason: 'Disponível', type: 'VIABLE' };
+    }
+
+    /**
+     * 7. MOTOR DE COMBINAÇÃO POR BACKTRACKING (COM SUPORTE A CO-REQUISITOS E PRIORITÁRIAS)
+     */
+    function runScheduleSolver(notify = false) {
+      const minHours = parseInt(document.getElementById('solver-min-hours').value, 10) || 30;
+      const maxHours = parseInt(document.getElementById('solver-max-hours').value, 10) || 360;
+      const maxCourses = parseInt(document.getElementById('solver-max-courses').value, 10) || 6;
+      const sortBy = document.getElementById('solver-sort-by').value;
+      const extraRequiredSubj = document.getElementById('solver-required-subject').value;
+      const enforceCoreqs = document.getElementById('solver-enforce-coreqs').checked;
+
+      // Lista de matérias obrigatórias na grade (Prioritárias + Extra fixada)
+      const mandatorySet = new Set(
+        state.priorityCodes.filter(code => !isSubjectCompleted(code))
+      );
+      if (extraRequiredSubj && !isSubjectCompleted(extraRequiredSubj)) {
+        mandatorySet.add(extraRequiredSubj);
+      }
+
+      // Filtra turmas viáveis
+      const viableOfferings = state.offerings
+        .map(off => ({
+          ...off,
+          subject: getSubjectByCode(off.subjectCode),
+          parsed: parseSigaaTime(off.sigaaTime),
+          status: getOfferingStatus(off)
+        }))
+        .filter(off => off.status.viable && off.subject && off.parsed.valid);
+
+      // Agrupa por código da disciplina
+      const groupedBySubject = {};
+      for (const off of viableOfferings) {
+        if (!groupedBySubject[off.subjectCode]) {
+          groupedBySubject[off.subjectCode] = [];
+        }
+        groupedBySubject[off.subjectCode].push(off);
+      }
+
+      // Verifica se todas as matérias obrigatórias possuem turmas disponíveis
+      for (const reqCode of mandatorySet) {
+        if (!groupedBySubject[reqCode]) {
+          state.generatedCombinations = [];
+          state.selectedCombinationIndex = 0;
+          renderSolverResults();
+          updateHeaderStats();
+          if (notify) {
+            showToast(`A disciplina prioritária ${reqCode} não possui turma disponível (verifique pré-requisitos ou bloqueios).`, 'amber');
+          }
+          return;
+        }
+      }
+
+      // Ordena subjectCodes colocando prioritárias primeiro para podar conflitos rapidamente
+      const subjectCodes = Object.keys(groupedBySubject).sort((a, b) => {
+        const aPrio = mandatorySet.has(a) ? 0 : 1;
+        const bPrio = mandatorySet.has(b) ? 0 : 1;
+        return aPrio - bPrio;
+      });
+
+      const results = [];
+      const MAX_RAW_COMBINATIONS = 3500;
+
+      function isCoreqValid(chosenCodesSet) {
+        if (!enforceCoreqs) return true;
+        for (const code of chosenCodesSet) {
+          const subj = getSubjectByCode(code);
+          if (!subj || !subj.coreqs || subj.coreqs.length === 0) continue;
+          for (const coCode of subj.coreqs) {
+            // Válido se o co-requisito já foi aprovado anteriormente OU está incluído na mesma grade
+            if (!isSubjectCompleted(coCode) && !chosenCodesSet.has(coCode)) {
+              return false;
+            }
+          }
+        }
+        return true;
+      }
+
+      function backtrack(idx, currentOfferings, currentHours, usedSlotKeys) {
+        if (results.length >= MAX_RAW_COMBINATIONS) return;
+        if (currentHours > maxHours || currentOfferings.length > maxCourses) return;
+
+        // Verifica se ainda é possível incluir todas as prioritárias restantes
+        for (let i = idx; i < subjectCodes.length; i++) {
+          // Se alguma prioritária ficou para trás, já foi podada abaixo
+        }
+
+        if (currentHours >= minHours && currentOfferings.length >= 1) {
+          const chosenCodes = new Set(currentOfferings.map(o => o.subjectCode));
+          let allMandatoryPresent = true;
+          for (const m of mandatorySet) {
+            if (!chosenCodes.has(m)) {
+              allMandatoryPresent = false;
+              break;
+            }
+          }
+
+          if (allMandatoryPresent && isCoreqValid(chosenCodes)) {
+            results.push(evaluateCombination(currentOfferings));
+          }
+        }
+
+        if (idx >= subjectCodes.length || currentOfferings.length >= maxCourses) {
+          return;
+        }
+
+        const subjCode = subjectCodes[idx];
+        const options = groupedBySubject[subjCode];
+        const subjHours = options[0].subject.hours || 60;
+
+        // Ramo 1: Tentar incluir uma das turmas desta disciplina
+        if (currentHours + subjHours <= maxHours) {
+          for (const off of options) {
+            let conflict = false;
+            for (const s of off.parsed.slots) {
+              if (usedSlotKeys.has(s.key)) {
+                conflict = true;
+                break;
+              }
+            }
+
+            if (!conflict) {
+              for (const s of off.parsed.slots) usedSlotKeys.add(s.key);
+              currentOfferings.push(off);
+
+              backtrack(idx + 1, currentOfferings, currentHours + subjHours, usedSlotKeys);
+
+              currentOfferings.pop();
+              for (const s of off.parsed.slots) usedSlotKeys.delete(s.key);
+            }
+          }
+        }
+
+        // Ramo 2: Pular disciplina (apenas se NÃO for prioritária/obrigatória)
+        if (!mandatorySet.has(subjCode)) {
+          backtrack(idx + 1, currentOfferings, currentHours, usedSlotKeys);
+        }
+      }
+
+      backtrack(0, [], 0, new Set());
+
+      // Ordenação conforme critério escolhido
+      results.sort((a, b) => {
+        if (sortBy === 'MIN_DAYS') {
+          if (a.daysCount !== b.daysCount) return a.daysCount - b.daysCount;
+          if (b.totalHours !== a.totalHours) return b.totalHours - a.totalHours;
+          return a.gapsCount - b.gapsCount;
+        }
+        if (sortBy === 'MIN_GAPS') {
+          if (a.gapsCount !== b.gapsCount) return a.gapsCount - b.gapsCount;
+          if (b.totalHours !== a.totalHours) return b.totalHours - a.totalHours;
+          return a.daysCount - b.daysCount;
+        }
+        if (sortBy === 'BALANCED') {
+          // Pontuação composta: valoriza carga horária e penaliza dias extras e janelas
+          const scoreA = (a.totalHours * 1.5) - (a.daysCount * 45) - (a.gapsCount * 20);
+          const scoreB = (b.totalHours * 1.5) - (b.daysCount * 45) - (b.gapsCount * 20);
+          return scoreB - scoreA;
+        }
+        // MAX_HOURS
+        if (b.totalHours !== a.totalHours) return b.totalHours - a.totalHours;
+        if (a.daysCount !== b.daysCount) return a.daysCount - b.daysCount;
+        return a.gapsCount - b.gapsCount;
+      });
+
+      state.generatedCombinations = results.slice(0, 75);
+      state.selectedCombinationIndex = 0;
+
+      renderSolverResults();
+      updateHeaderStats();
+
+      if (notify) {
+        showToast(`${results.length} grade(s) válida(s) encontrada(s)!`, 'emerald');
+      }
+    }
+
+    function evaluateCombination(offerings) {
+      const totalHours = offerings.reduce((acc, o) => acc + (o.subject?.hours || 60), 0);
+      const daySlotsMap = {};
+
+      for (const off of offerings) {
+        for (const s of off.parsed.slots) {
+          if (!daySlotsMap[s.day]) daySlotsMap[s.day] = [];
+          daySlotsMap[s.day].push(SLOT_ORDER_MAP[s.slot]);
+        }
+      }
+
+      const activeDays = Object.keys(daySlotsMap).map(Number).sort((a, b) => a - b);
+      let gapsCount = 0;
+
+      for (const d of activeDays) {
+        const orders = daySlotsMap[d].sort((a, b) => a - b);
+        for (let i = 1; i < orders.length; i++) {
+          const diff = orders[i] - orders[i - 1];
+          // Não conta o intervalo oficial de almoço (entre M6=6 e T1=7) como janela vaga
+          if (diff > 1) {
+            gapsCount += (diff - 1);
+          }
+        }
+      }
+
+      return {
+        offerings: [...offerings],
+        totalHours,
+        activeDays,
+        daysCount: activeDays.length,
+        gapsCount
+      };
+    }
+
+    /**
+     * 8. RENDERIZAÇÃO ABA 1: MEU HISTÓRICO & MATRIZ CURRICULAR
+     */
+    function renderQuickSemesterButtons() {
+      const container = document.getElementById('quick-semester-buttons');
+      const semesters = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+      container.innerHTML = semesters.map(sem => {
+        const semSubjs = state.curriculum.filter(s => s.semester === sem);
+        const allDone = semSubjs.length > 0 && semSubjs.every(s => isSubjectCompleted(s.code));
+        const someDone = !allDone && semSubjs.some(s => isSubjectCompleted(s.code));
+
+        let btnClass = 'bg-slate-100 hover:bg-indigo-500/15 dark:bg-slate-800 dark:hover:bg-indigo-500/20 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700';
+        if (allDone) {
+          btnClass = 'bg-emerald-600 text-white border-emerald-500 shadow-sm';
+        } else if (someDone) {
+          btnClass = 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border-emerald-500/40';
+        }
+
+        return `
+          <button onclick="toggleWholeSemester(${sem})" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition ${btnClass}">
+            ${allDone ? '✓ ' : ''}Aprovar ${sem}º Período
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleWholeSemester(sem) {
+      const semCodes = state.curriculum.filter(s => s.semester === sem).map(s => s.code);
+      const allDone = semCodes.every(c => state.completedCodes.includes(c));
+
+      if (allDone) {
+        state.completedCodes = state.completedCodes.filter(c => !semCodes.includes(c));
+        showToast(`Disciplinas do ${sem}º período desmarcadas.`, 'slate');
+      } else {
+        state.completedCodes = [...new Set([...state.completedCodes, ...semCodes])];
+        // Remove das prioritárias matérias recém-aprovadas
+        state.priorityCodes = state.priorityCodes.filter(c => !semCodes.includes(c));
+        showToast(`Todo o ${sem}º período marcado como aprovado!`, 'emerald');
+      }
+      saveState();
+      refreshAllViews();
+    }
+
+    function updateProgressBar() {
+      const mandatory = state.curriculum.filter(s => s.semester >= 1 && s.semester <= 10);
+      const totalHours = mandatory.reduce((acc, s) => acc + s.hours, 0);
+      const completedHours = mandatory
+        .filter(s => isSubjectCompleted(s.code))
+        .reduce((acc, s) => acc + s.hours, 0);
+
+      const pct = totalHours > 0 ? Math.min(100, Math.round((completedHours / totalHours) * 100)) : 0;
+      document.getElementById('progress-hours-text').textContent = `${completedHours}h / ${totalHours}h`;
+      document.getElementById('progress-percent-text').textContent = `${pct}%`;
+      document.getElementById('progress-bar-fill').style.width = `${pct}%`;
+    }
+
+    function renderCurriculum() {
+      renderQuickSemesterButtons();
+      updateProgressBar();
+
+      const container = document.getElementById('curriculum-grid');
+      const search = (document.getElementById('subject-search').value || '').toLowerCase().trim();
+      const semFilter = document.getElementById('semester-filter').value;
+
+      const filtered = state.curriculum.filter(s => {
+        const matchesSearch = s.name.toLowerCase().includes(search) || s.code.toLowerCase().includes(search);
+        if (!matchesSearch) return false;
+        if (semFilter === 'ALL') return true;
+        if (semFilter === 'MANDATORY') return s.semester >= 1 && s.semester <= 10;
+        return String(s.semester) === semFilter;
+      });
+
+      // Ordena períodos: 1..10 primeiro, depois Optativas (0)
+      const semesters = [...new Set(filtered.map(s => s.semester))].sort((a, b) => {
+        if (a === 0) return 1;
+        if (b === 0) return -1;
+        return a - b;
+      });
+
+      if (semesters.length === 0) {
+        container.innerHTML = `<div class="col-span-full text-center py-10 text-sm text-slate-400">Nenhuma disciplina encontrada com os filtros atuais.</div>`;
+        return;
+      }
+
+      container.innerHTML = semesters.map(sem => {
+        const subjects = filtered.filter(s => s.semester === sem);
+        const completedInSem = subjects.filter(s => isSubjectCompleted(s.code)).length;
+        const title = sem === 0 ? 'Componentes Optativos' : `${sem}º Período`;
+
+        const cardsHtml = subjects.map(subj => {
+          const completed = isSubjectCompleted(subj.code);
+          const eligible = isSubjectEligible(subj);
+          const missing = getMissingPrereqs(subj);
+          const pendingCoreqs = getPendingCoreqs(subj);
+
+          let cardStyle = 'bg-slate-50/70 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 opacity-80 hover:opacity-100';
+          let statusBadge = `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400">Bloqueada</span>`;
+
+          if (completed) {
+            cardStyle = 'bg-emerald-500/10 border-emerald-500/40 shadow-sm';
+            statusBadge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-600 dark:text-emerald-300">✓ Aprovada</span>`;
+          } else if (eligible) {
+            cardStyle = 'bg-indigo-500/10 border-indigo-500/40 shadow-sm';
+            statusBadge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-indigo-500/20 text-indigo-600 dark:text-indigo-300">Liberada</span>`;
+          }
+
+          let reqDetails = '';
+          if (subj.isOptative || subj.semester === 0) {
+            reqDetails += `<span class="inline-block text-[10px] font-medium px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-500 dark:text-violet-300 mr-1">Optativa (${subj.prereqs.length > 0 ? 'Pré-req definido' : 'Pré-req livre/editável'})</span>`;
+          }
+          if (subj.prereqs && subj.prereqs.length > 0) {
+            reqDetails += `<div class="mt-1">Pré-req: <span class="font-mono">${subj.prereqs.join(', ')}</span>${!completed && missing.length > 0 ? ` <span class="text-rose-400 font-semibold">(Falta: ${missing.join(', ')})</span>` : ''}</div>`;
+          }
+          if (subj.coreqs && subj.coreqs.length > 0) {
+            reqDetails += `<div class="mt-0.5 text-amber-600 dark:text-amber-400">Co-req: <span class="font-mono">${subj.coreqs.join(', ')}</span>${!completed && pendingCoreqs.length > 0 ? ' (cursar junto)' : ''}</div>`;
+          }
+          if (!reqDetails) {
+            reqDetails = `<div class="mt-1 text-slate-400">Sem pré-requisitos</div>`;
+          }
+
+          return `
+            <div onclick="toggleSubjectCompleted('${subj.code}')" class="cursor-pointer p-3 rounded-xl border transition-all duration-150 ${cardStyle} group">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="font-mono text-xs font-bold text-indigo-500 dark:text-indigo-400">${subj.code}</span>
+                    <span class="text-[11px] font-mono text-slate-400">• ${subj.hours}h</span>
+                  </div>
+                  <h4 class="text-xs font-bold text-slate-800 dark:text-slate-100 mt-0.5 leading-snug">
+                    ${subj.name}
+                  </h4>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  ${statusBadge}
+                  <button onclick="event.stopPropagation(); openSubjectModal('${subj.code}')" title="Editar pré-requisitos/co-requisitos" class="p-1 rounded-lg text-slate-400 hover:text-indigo-400 hover:bg-indigo-500/10 transition">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">
+                ${reqDetails}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col gap-3">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
+              <h3 class="text-sm font-extrabold text-slate-800 dark:text-slate-100">${title}</h3>
+              <span class="text-xs font-mono text-slate-400">${completedInSem}/${subjects.length} aprovadas</span>
+            </div>
+            <div class="space-y-2.5 max-h-[540px] overflow-y-auto pr-1">
+              ${cardsHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleSubjectCompleted(code) {
+      if (state.completedCodes.includes(code)) {
+        state.completedCodes = state.completedCodes.filter(c => c !== code);
+      } else {
+        state.completedCodes.push(code);
+        state.priorityCodes = state.priorityCodes.filter(c => c !== code);
+      }
+      saveState();
+      refreshAllViews();
+    }
+
+    function clearCompletedSubjects() {
+      state.completedCodes = [];
+      saveState();
+      refreshAllViews();
+      showToast('Todas as aprovações foram limpas.', 'slate');
+    }
+
+    function openSubjectModal(code = null) {
+      const modal = document.getElementById('subject-modal');
+      const isEditInput = document.getElementById('modal-subj-is-edit');
+      const codeInput = document.getElementById('modal-subj-code');
+      const semInput = document.getElementById('modal-subj-semester');
+      const nameInput = document.getElementById('modal-subj-name');
+      const hoursInput = document.getElementById('modal-subj-hours');
+      const prereqsInput = document.getElementById('modal-subj-prereqs');
+      const coreqsInput = document.getElementById('modal-subj-coreqs');
+
+      if (code) {
+        const subj = getSubjectByCode(code);
+        if (!subj) return;
+        document.getElementById('subject-modal-title').textContent = `Editar ${subj.code}`;
+        isEditInput.value = 'true';
+        codeInput.value = subj.code;
+        codeInput.readOnly = true;
+        codeInput.classList.add('opacity-60');
+        semInput.value = subj.semester;
+        nameInput.value = subj.name;
+        hoursInput.value = subj.hours;
+        prereqsInput.value = (subj.prereqs || []).join(', ');
+        coreqsInput.value = (subj.coreqs || []).join(', ');
+      } else {
+        document.getElementById('subject-modal-title').textContent = 'Nova Disciplina na Matriz';
+        isEditInput.value = 'false';
+        codeInput.value = '';
+        codeInput.readOnly = false;
+        codeInput.classList.remove('opacity-60');
+        semInput.value = 0;
+        nameInput.value = '';
+        hoursInput.value = 60;
+        prereqsInput.value = '';
+        coreqsInput.value = '';
+      }
+
+      modal.classList.remove('hidden');
+    }
+
+    function closeSubjectModal() {
+      document.getElementById('subject-modal').classList.add('hidden');
+    }
+
+    function handleSaveSubject(e) {
+      e.preventDefault();
+      const isEdit = document.getElementById('modal-subj-is-edit').value === 'true';
+      const code = document.getElementById('modal-subj-code').value.toUpperCase().trim();
+      const semester = parseInt(document.getElementById('modal-subj-semester').value, 10);
+      const name = document.getElementById('modal-subj-name').value.toUpperCase().trim();
+      const hours = parseInt(document.getElementById('modal-subj-hours').value, 10);
+      const prereqsRaw = document.getElementById('modal-subj-prereqs').value.toUpperCase().trim();
+      const coreqsRaw = document.getElementById('modal-subj-coreqs').value.toUpperCase().trim();
+
+      const prereqs = prereqsRaw ? prereqsRaw.split(/[\s,;]+/).filter(Boolean) : [];
+      const coreqs = coreqsRaw ? coreqsRaw.split(/[\s,;]+/).filter(Boolean) : [];
+
+      if (isEdit) {
+        const idx = state.curriculum.findIndex(s => s.code === code);
+        if (idx !== -1) {
+          state.curriculum[idx] = {
+            ...state.curriculum[idx],
+            semester,
+            name,
+            hours,
+            prereqs,
+            coreqs,
+            isOptative: semester === 0
+          };
+        }
+        showToast(`Disciplina ${code} atualizada!`, 'emerald');
+      } else {
+        if (state.curriculum.some(s => s.code === code)) {
+          showToast(`Código ${code} já existe na matriz.`, 'rose');
+          return;
+        }
+        state.curriculum.push({
+          code,
+          name,
+          semester,
+          hours,
+          prereqs,
+          coreqs,
+          isOptative: semester === 0
+        });
+        showToast(`Disciplina ${code} adicionada!`, 'emerald');
+      }
+
+      saveState();
+      closeSubjectModal();
+      refreshAllViews();
+    }
+
+    /**
+     * 9. RENDERIZAÇÃO ABA 2: OFERTA 2027-1 & PRIORIDADES
+     */
+    function populateSubjectSelects() {
+      const sorted = [...state.curriculum].sort((a, b) => {
+        const sa = a.semester === 0 ? 99 : a.semester;
+        const sb = b.semester === 0 ? 99 : b.semester;
+        return sa - sb || a.code.localeCompare(b.code);
+      });
+
+      const offeringSelect = document.getElementById('offering-subject-select');
+      offeringSelect.innerHTML = sorted.map(s => {
+        const tag = s.semester === 0 ? 'OPT' : `${s.semester}ºP`;
+        return `<option value="${s.code}">[${tag}] ${s.code} - ${s.name}</option>`;
+      }).join('');
+
+      const requiredSelect = document.getElementById('solver-required-subject');
+      const currentVal = requiredSelect.value;
+      const viableCodes = [...new Set(
+        state.offerings
+          .filter(o => getOfferingStatus(o).viable)
+          .map(o => o.subjectCode)
+      )];
+
+      requiredSelect.innerHTML = `<option value="">Nenhuma extra (Usar ★ Prioritárias)</option>` +
+        viableCodes.map(code => {
+          const subj = getSubjectByCode(code);
+          return `<option value="${code}">${code} - ${subj ? subj.name : code}</option>`;
+        }).join('');
+
+      if (viableCodes.includes(currentVal)) {
+        requiredSelect.value = currentVal;
+      }
+    }
+
+    function previewSigaaCode(val) {
+      const box = document.getElementById('sigaa-live-preview');
+      if (!val.trim()) {
+        box.textContent = 'Digite um código SIGAA para traduzir os horários...';
+        box.className = 'text-xs px-3 py-2 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20 font-medium';
+        return;
+      }
+      const parsed = parseSigaaTime(val);
+      if (parsed.valid) {
+        box.textContent = `✓ ${parsed.readable}`;
+        box.className = 'text-xs px-3 py-2 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 border border-emerald-500/25 font-medium';
+      } else {
+        box.textContent = `⚠ ${parsed.readable}`;
+        box.className = 'text-xs px-3 py-2 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-300 border border-rose-500/25 font-medium';
+      }
+    }
+
+    function handleAddOffering(e) {
+      e.preventDefault();
+      const subjectCode = document.getElementById('offering-subject-select').value;
+      const classCode = document.getElementById('offering-class-code').value.toUpperCase().trim() || 'T01';
+      const sigaaTime = document.getElementById('offering-sigaa-time').value.toUpperCase().trim();
+      const seats = parseInt(document.getElementById('offering-seats').value, 10) || 30;
+      const dept = document.getElementById('offering-dept').value.toUpperCase().trim() || 'UFCI-MG';
+
+      const parsed = parseSigaaTime(sigaaTime);
+      if (!parsed.valid) {
+        showToast(parsed.readable, 'rose');
+        return;
+      }
+
+      state.offerings.unshift({
+        id: 'off-' + Date.now(),
+        subjectCode,
+        classCode,
+        sigaaTime,
+        seats,
+        dept,
+        enabled: true
+      });
+
+      saveState();
+      document.getElementById('offering-sigaa-time').value = '';
+      previewSigaaCode('');
+      refreshAllViews();
+      showToast(`Turma ${subjectCode} (${classCode}) adicionada!`, 'emerald');
+    }
+
+    function parseBulkOfferings() {
+      const raw = document.getElementById('bulk-sigaa-textarea').value.trim();
+      if (!raw) {
+        showToast('Cole pelo menos uma linha para importar.', 'amber');
+        return;
+      }
+
+      const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+      let added = 0;
+
+      for (const line of lines) {
+        const parts = line.split(/\||\t/).map(p => p.trim()).filter(Boolean);
+        if (parts.length < 3) continue;
+        const subjectCode = parts[0].toUpperCase();
+        const classCode = parts[1].toUpperCase();
+        const sigaaTime = parts[2].toUpperCase();
+        const dept = (parts[3] || 'UFCI-MG').toUpperCase();
+        const seats = parseInt(parts[4], 10) || 30;
+
+        if (state.curriculum.some(s => s.code === subjectCode) && parseSigaaTime(sigaaTime).valid) {
+          state.offerings.unshift({
+            id: 'off-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            subjectCode,
+            classCode,
+            sigaaTime,
+            seats,
+            dept,
+            enabled: true
+          });
+          added++;
+        }
+      }
+
+      saveState();
+      refreshAllViews();
+      if (added > 0) {
+        document.getElementById('bulk-sigaa-textarea').value = '';
+        showToast(`${added} turma(s) importada(s)!`, 'emerald');
+      } else {
+        showToast('Nenhuma linha válida encontrada.', 'rose');
+      }
+    }
+
+    function restoreOfficialOfferings2027() {
+      state.offerings = JSON.parse(JSON.stringify(DEFAULT_OFFERINGS_2027_1));
+      saveState();
+      refreshAllViews();
+      showToast('Todas as 64 turmas oficiais de 2027-1 foram recarregadas!', 'indigo');
+    }
+
+    function toggleOfferingEnabled(id) {
+      const idx = state.offerings.findIndex(o => o.id === id);
+      if (idx !== -1) {
+        state.offerings[idx].enabled = state.offerings[idx].enabled === false ? true : false;
+        saveState();
+        refreshAllViews();
+      }
+    }
+
+    function toggleSubjectPriority(subjectCode) {
+      if (isSubjectCompleted(subjectCode)) {
+        showToast('Esta matéria já está marcada como aprovada.', 'amber');
+        return;
+      }
+      if (state.priorityCodes.includes(subjectCode)) {
+        state.priorityCodes = state.priorityCodes.filter(c => c !== subjectCode);
+        showToast(`${subjectCode} removida das prioritárias.`, 'slate');
+      } else {
+        state.priorityCodes.push(subjectCode);
+        showToast(`★ ${subjectCode} marcada como prioritária na grade!`, 'amber');
+      }
+      saveState();
+      refreshAllViews();
+    }
+
+    function removeOffering(id) {
+      state.offerings = state.offerings.filter(o => o.id !== id);
+      saveState();
+      refreshAllViews();
+      showToast('Turma removida.', 'slate');
+    }
+
+    function renderOfferings() {
+      const list = document.getElementById('offerings-list');
+      const filter = document.getElementById('offerings-filter').value;
+      const search = (document.getElementById('offerings-search').value || '').toLowerCase().trim();
+
+      const enriched = state.offerings.map(off => ({
+        ...off,
+        subject: getSubjectByCode(off.subjectCode),
+        parsed: parseSigaaTime(off.sigaaTime),
+        status: getOfferingStatus(off),
+        isPriority: state.priorityCodes.includes(off.subjectCode)
+      }));
+
+      const filtered = enriched.filter(item => {
+        const matchesSearch = !search ||
+          item.subjectCode.toLowerCase().includes(search) ||
+          (item.subject?.name || '').toLowerCase().includes(search) ||
+          item.sigaaTime.toLowerCase().includes(search) ||
+          (item.dept || '').toLowerCase().includes(search);
+
+        if (!matchesSearch) return false;
+        if (filter === 'VIABLE') return item.status.viable;
+        if (filter === 'ELIGIBLE') return item.status.type === 'VIABLE' || item.status.type === 'BLOCKED';
+        if (filter === 'PRIORITY') return item.isPriority;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="text-center py-10 text-sm text-slate-400">Nenhuma turma encontrada neste filtro.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(item => {
+        let statusBadge = '';
+        let borderClass = 'border-slate-200 dark:border-slate-800';
+
+        if (item.status.type === 'VIABLE') {
+          statusBadge = `<span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/25">✅ Disponível</span>`;
+          borderClass = item.isPriority
+            ? 'border-amber-500/60 bg-amber-500/[0.06]'
+            : 'border-emerald-500/30 bg-emerald-500/[0.03]';
+        } else if (item.status.type === 'BLOCKED') {
+          statusBadge = `<span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-500/25">⚠️ ${item.status.reason}</span>`;
+        } else if (item.status.type === 'PREREQ') {
+          statusBadge = `<span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/25">🔒 ${item.status.reason}</span>`;
+        } else if (item.status.type === 'COMPLETED') {
+          statusBadge = `<span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-500/15 text-slate-500 dark:text-slate-400">✔️ Já aprovada</span>`;
+        } else {
+          statusBadge = `<span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-500/15 text-slate-400">⏸ ${item.status.reason}</span>`;
+        }
+
+        const isEnabled = item.enabled !== false;
+
+        return `
+          <div class="p-3.5 rounded-xl border ${borderClass} ${!isEnabled ? 'opacity-50' : ''} flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-500 dark:text-indigo-300">
+                  ${item.subjectCode} • ${item.classCode}
+                </span>
+                <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+                  ${item.sigaaTime}
+                </span>
+                <span class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-600 dark:text-cyan-300">
+                  ${item.dept || 'UFCI'} • ${item.seats || 30} vagas
+                </span>
+                <span class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100">
+                  ${item.subject ? item.subject.name : 'Disciplina'}
+                </span>
+              </div>
+              <div class="text-xs text-slate-500 dark:text-slate-400">
+                ${item.parsed.readable} ${item.subject ? `• <strong>${item.subject.hours}h</strong>` : ''}
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between sm:justify-end gap-1.5 shrink-0">
+              ${statusBadge}
+
+              <button onclick="toggleSubjectPriority('${item.subjectCode}')" title="Marcar/Desmarcar como Prioritária na grade" class="px-2 py-1 rounded-lg text-xs font-bold border transition ${
+                item.isPriority
+                  ? 'bg-amber-500 text-slate-950 border-amber-400'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:text-amber-400'
+              }">
+                ★
+              </button>
+
+              <button onclick="toggleOfferingEnabled('${item.id}')" title="${isEnabled ? 'Ignorar turma na simulação' : 'Reativar turma'}" class="px-2 py-1 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:border-indigo-400 transition">
+                ${isEnabled ? 'Ativa' : 'Off'}
+              </button>
+
+              <button onclick="removeOffering('${item.id}')" title="Excluir turma" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /**
+     * 10. RENDERIZAÇÃO ABA 3: GRADE DE INDISPONIBILIDADE (COM ALMOÇO OFICIAL 12:20-13:20)
+     */
+    let isDraggingBlock = false;
+    let dragTargetBlockState = true;
+
+    window.addEventListener('mouseup', () => {
+      isDraggingBlock = false;
+    });
+
+    function renderBlockedGrid() {
+      const tbody = document.getElementById('blocked-grid-body');
+      const blockedSet = new Set(state.blockedSlots);
+      const days = [2, 3, 4, 5, 6, 7];
+
+      const rows = [];
+      TIME_SLOTS.forEach((slot, idx) => {
+        // Insere divisor oficial do Almoço entre M6 e T1
+        if (slot.id === 'T1') {
+          rows.push(`
+            <tr class="bg-amber-500/10 border-y border-amber-500/30 text-amber-600 dark:text-amber-300">
+              <td class="p-1.5 text-left font-mono font-bold text-[11px]">Almoço (12:20 - 13:20)</td>
+              <td colspan="6" class="p-1.5 text-[11px] font-semibold tracking-wide">Intervalo Oficial de Almoço — UFCI-MG</td>
+            </tr>
+          `);
+        }
+
+        const isNightStart = slot.id === 'N1';
+        const rowBorder = isNightStart ? 'border-t-2 border-slate-300 dark:border-slate-700' : 'border-t border-slate-200/70 dark:border-slate-800/70';
+
+        const cells = days.map(day => {
+          const key = `${day}-${slot.id}`;
+          const isBlocked = blockedSet.has(key);
+
+          return `
+            <td
+              onmousedown="startDragBlock('${key}')"
+              onmouseenter="continueDragBlock('${key}')"
+              class="p-1 border-l border-slate-200/70 dark:border-slate-800/70 cursor-pointer transition-colors ${
+                isBlocked
+                  ? 'bg-rose-500/25 text-rose-600 dark:text-rose-300 font-bold'
+                  : 'hover:bg-indigo-500/10 text-slate-400 dark:text-slate-600'
+              }"
+            >
+              <div class="py-1.5 rounded-lg ${isBlocked ? 'bg-rose-500/20 border border-rose-500/40' : ''}">
+                ${isBlocked ? '✕ Indisponível' : 'Livre'}
+              </div>
+            </td>
+          `;
+        }).join('');
+
+        rows.push(`
+          <tr class="${rowBorder}">
+            <td onclick="toggleSlotRow('${slot.id}')" class="p-2 text-left bg-slate-50/80 dark:bg-slate-950/50 cursor-pointer hover:bg-indigo-500/10 transition">
+              <div class="font-mono font-bold text-slate-800 dark:text-slate-200">${slot.label}</div>
+              <div class="text-[10px] font-mono text-slate-500">${slot.time}</div>
+            </td>
+            ${cells}
+          </tr>
+        `);
+      });
+
+      tbody.innerHTML = rows.join('');
+    }
+
+    function setSlotBlocked(key, blocked) {
+      const exists = state.blockedSlots.includes(key);
+      if (blocked && !exists) {
+        state.blockedSlots.push(key);
+      } else if (!blocked && exists) {
+        state.blockedSlots = state.blockedSlots.filter(k => k !== key);
+      }
+    }
+
+    function startDragBlock(key) {
+      isDraggingBlock = true;
+      dragTargetBlockState = !state.blockedSlots.includes(key);
+      setSlotBlocked(key, dragTargetBlockState);
+      saveState();
+      refreshAllViews();
+    }
+
+    function continueDragBlock(key) {
+      if (!isDraggingBlock) return;
+      setSlotBlocked(key, dragTargetBlockState);
+      saveState();
+      refreshAllViews();
+    }
+
+    function toggleDayColumn(day) {
+      const keys = TIME_SLOTS.map(s => `${day}-${s.id}`);
+      const allBlocked = keys.every(k => state.blockedSlots.includes(k));
+      keys.forEach(k => setSlotBlocked(k, !allBlocked));
+      saveState();
+      refreshAllViews();
+    }
+
+    function toggleSlotRow(slotId) {
+      const keys = [2, 3, 4, 5, 6, 7].map(d => `${d}-${slotId}`);
+      const allBlocked = keys.every(k => state.blockedSlots.includes(k));
+      keys.forEach(k => setSlotBlocked(k, !allBlocked));
+      saveState();
+      refreshAllViews();
+    }
+
+    function quickBlock(preset) {
+      const days = [2, 3, 4, 5, 6, 7];
+      if (preset === 'M1') {
+        days.forEach(d => setSlotBlocked(`${d}-M1`, true));
+        showToast('Primeiro horário M1 (07:00–07:50) bloqueado.', 'rose');
+      } else if (preset === 'MORNING') {
+        days.forEach(d => ['M1', 'M2', 'M3', 'M4', 'M5', 'M6'].forEach(s => setSlotBlocked(`${d}-${s}`, true)));
+        showToast('Turno da manhã bloqueado.', 'rose');
+      } else if (preset === 'AFTERNOON') {
+        days.forEach(d => ['T1', 'T2', 'T3', 'T4', 'T5', 'T6'].forEach(s => setSlotBlocked(`${d}-${s}`, true)));
+        showToast('Turno da tarde bloqueado.', 'rose');
+      } else if (preset === 'NIGHT') {
+        days.forEach(d => ['N1', 'N2', 'N3', 'N4'].forEach(s => setSlotBlocked(`${d}-${s}`, true)));
+        showToast('Turno da noite bloqueado.', 'rose');
+      } else if (preset === 'SATURDAY') {
+        TIME_SLOTS.forEach(s => setSlotBlocked(`7-${s.id}`, true));
+        showToast('Sábado bloqueado.', 'rose');
+      }
+      saveState();
+      refreshAllViews();
+    }
+
+    function clearBlockedSlots() {
+      state.blockedSlots = [];
+      saveState();
+      refreshAllViews();
+      showToast('Todos os horários foram liberados.', 'emerald');
+    }
+
+    /**
+     * 11. RENDERIZAÇÃO ABA 4: RESULTADOS E GRADE VISUAL SEMANAL
+     */
+    function renderSolverResults() {
+      const emptyEl = document.getElementById('solver-empty-state');
+      const layoutEl = document.getElementById('solver-results-layout');
+      const listEl = document.getElementById('combinations-list');
+      const summaryEl = document.getElementById('solver-summary-text');
+      const prioBanner = document.getElementById('active-priorities-banner');
+
+      const activePrios = state.priorityCodes.filter(c => !isSubjectCompleted(c));
+      prioBanner.textContent = activePrios.length > 0
+        ? `★ Prioritárias fixadas (${activePrios.length}): ${activePrios.join(', ')}`
+        : 'Nenhuma matéria prioritária fixada';
+
+      if (state.generatedCombinations.length === 0) {
+        emptyEl.classList.remove('hidden');
+        layoutEl.classList.add('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      layoutEl.classList.remove('hidden');
+      summaryEl.textContent = `Exibindo Top ${state.generatedCombinations.length} grade(s) otimizada(s)`;
+
+      listEl.innerHTML = state.generatedCombinations.map((combo, index) => {
+        const isSelected = index === state.selectedCombinationIndex;
+        const daysBadges = combo.activeDays.map(d => DAYS_MAP[d]).join(', ');
+
+        const coursesPills = combo.offerings.map(o =>
+          `<span class="font-mono text-[11px] px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+            ${o.subjectCode} (${o.classCode})
+          </span>`
+        ).join('');
+
+        return `
+          <div onclick="selectCombination(${index})" class="cursor-pointer p-4 rounded-2xl border transition-all ${
+            isSelected
+              ? 'bg-indigo-500/10 border-indigo-500 shadow-md shadow-indigo-500/10'
+              : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-indigo-500/40'
+          }">
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold ${isSelected ? 'bg-indigo-600 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'}">
+                  Opção #${index + 1}
+                </span>
+                <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                  ${combo.offerings.length} matérias • ${combo.totalHours}h
+                </span>
+              </div>
+              <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                ${combo.daysCount} dia(s) • ${combo.gapsCount} janela(s)
+              </span>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5 mb-2">
+              ${coursesPills}
+            </div>
+
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">
+              Dias presenciais: <strong class="text-slate-700 dark:text-slate-200">${daysBadges}</strong>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      renderSelectedScheduleDetail();
+    }
+
+    function selectCombination(index) {
+      state.selectedCombinationIndex = index;
+      renderSolverResults();
+    }
+
+    function renderSelectedScheduleDetail() {
+      const container = document.getElementById('selected-schedule-detail');
+      const combo = state.generatedCombinations[state.selectedCombinationIndex];
+      if (!combo) return;
+
+      const colorBySubject = {};
+      combo.offerings.forEach((off, idx) => {
+        colorBySubject[off.subjectCode] = COURSE_COLORS[idx % COURSE_COLORS.length];
+      });
+
+      const slotMap = {};
+      combo.offerings.forEach(off => {
+        off.parsed.slots.forEach(s => {
+          slotMap[s.key] = off;
+        });
+      });
+
+      const blockedSet = new Set(state.blockedSlots);
+      const days = [2, 3, 4, 5, 6, 7];
+
+      const hasNightActivity = combo.offerings.some(o => o.parsed.slots.some(s => s.slot.startsWith('N'))) ||
+                               state.blockedSlots.some(k => k.includes('-N'));
+      const visibleSlots = hasNightActivity ? TIME_SLOTS : TIME_SLOTS.filter(s => !s.id.startsWith('N'));
+
+      const tableRows = [];
+      visibleSlots.forEach(slot => {
+        if (slot.id === 'T1') {
+          tableRows.push(`
+            <tr class="bg-amber-500/10 border-y border-amber-500/30 text-amber-600 dark:text-amber-300">
+              <td class="p-1 text-left font-mono font-bold text-[10px]">12:20–13:20</td>
+              <td colspan="6" class="p-1 text-[10px] font-semibold">Intervalo de Almoço</td>
+            </tr>
+          `);
+        }
+
+        const rowBorder = slot.id === 'N1' ? 'border-t-2 border-slate-300 dark:border-slate-700' : 'border-t border-slate-200/70 dark:border-slate-800/70';
+
+        const cols = days.map(d => {
+          const key = `${d}-${slot.id}`;
+          const off = slotMap[key];
+          const isBlocked = blockedSet.has(key);
+
+          if (off) {
+            const c = colorBySubject[off.subjectCode];
+            return `
+              <td class="p-1 border-l border-slate-200/70 dark:border-slate-800/70">
+                <div title="${off.subject?.name || off.subjectCode}" class="px-1 py-1.5 rounded-lg border ${c.bg} ${c.border} ${c.lightText} dark:${c.text} font-bold text-[10px] leading-tight">
+                  <div>${off.subjectCode}</div>
+                  <div class="text-[9px] opacity-80 font-mono">${off.classCode}</div>
+                </div>
+              </td>
+            `;
+          }
+
+          if (isBlocked) {
+            return `
+              <td class="p-1 border-l border-slate-200/70 dark:border-slate-800/70 bg-rose-500/10">
+                <div class="py-1.5 text-[10px] text-rose-400/70 font-medium">Bloq.</div>
+              </td>
+            `;
+          }
+
+          return `<td class="p-1 border-l border-slate-200/70 dark:border-slate-800/70 text-slate-300 dark:text-slate-700">—</td>`;
+        }).join('');
+
+        tableRows.push(`
+          <tr class="${rowBorder}">
+            <td class="p-1.5 text-left font-mono text-[10px] bg-slate-50 dark:bg-slate-950/50">
+              <span class="font-bold text-slate-700 dark:text-slate-300">${slot.label}</span>
+              <span class="block text-[9px] text-slate-400">${slot.time}</span>
+            </td>
+            ${cols}
+          </tr>
+        `);
+      });
+
+      const summaryList = combo.offerings.map(off => {
+        const c = colorBySubject[off.subjectCode];
+        return `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+            <div class="flex items-center gap-2.5">
+              <span class="w-2.5 h-8 rounded-full ${c.badge} shrink-0"></span>
+              <div>
+                <div class="text-xs font-bold text-slate-800 dark:text-slate-100">
+                  ${off.subjectCode} — ${off.subject?.name} <span class="font-mono text-indigo-400">(${off.classCode})</span>
+                </div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400">
+                  <span class="font-mono font-semibold text-slate-600 dark:text-slate-300">${off.sigaaTime}</span> • ${off.parsed.readable}
+                </div>
+              </div>
+            </div>
+            <span class="text-xs font-mono font-bold text-slate-500 dark:text-slate-400 shrink-0">${off.subject?.hours}h</span>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 class="text-base font-extrabold text-slate-900 dark:text-white">
+                Prévia Semanal — Opção #${state.selectedCombinationIndex + 1}
+              </h3>
+              <span class="px-2 py-0.5 rounded-full text-xs font-mono font-bold bg-emerald-500/15 text-emerald-500">
+                ${combo.totalHours}h totais
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              ${combo.daysCount} dia(s) na UFCI-MG • ${combo.gapsCount} janela(s) vaga(s) entre aulas
+            </p>
+          </div>
+
+          <button onclick="copySelectedScheduleSummary()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white flex items-center gap-1.5 shadow-sm transition shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+            <span>Copiar Grade p/ Matrícula SIGAA</span>
+          </button>
+        </div>
+
+        <div class="space-y-2 mb-4">
+          ${summaryList}
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+          <table class="w-full text-xs text-center border-collapse">
+            <thead>
+              <tr class="bg-slate-100 dark:bg-slate-950 text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-slate-800">
+                <th class="p-2 text-left w-24">Horário</th>
+                <th class="p-2">Seg</th>
+                <th class="p-2">Ter</th>
+                <th class="p-2">Qua</th>
+                <th class="p-2">Qui</th>
+                <th class="p-2">Sex</th>
+                <th class="p-2">Sáb</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${tableRows.join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function copySelectedScheduleSummary() {
+      const combo = state.generatedCombinations[state.selectedCombinationIndex];
+      if (!combo) return;
+
+      const lines = [
+        `📋 Planejamento de Matrícula 2027-1 — GradeSmart UFCI-MG (Opção #${state.selectedCombinationIndex + 1})`,
+        `Total: ${combo.offerings.length} disciplinas | ${combo.totalHours}h | ${combo.daysCount} dia(s) na UFCI-MG`,
+        `----------------------------------------------------------------------`,
+        ...combo.offerings.map(o => `• ${o.subjectCode} (${o.classCode}) - ${o.subject?.name} [${o.subject?.hours}h] | SIGAA: ${o.sigaaTime}`)
+      ];
+
+      const textArea = document.createElement('textarea');
+      textArea.value = lines.join('\n');
+      document.body.appendChild(textArea);
+      textArea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Grade copiada para a área de transferência!', 'emerald');
+      } catch (err) {
+        showToast('Não foi possível copiar automaticamente.', 'rose');
+      }
+      document.body.removeChild(textArea);
+    }
+
+    /**
+     * 12. NAVEGAÇÃO, CONTADORES, BACKUP JSON E UTILITÁRIOS
+     */
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.toggle('hidden', panel.id !== tabId);
+      });
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isActive = btn.id === `btn-${tabId}`;
+        btn.className = isActive
+          ? 'tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap flex items-center gap-2 bg-indigo-600 text-white shadow-md shadow-indigo-500/20 transition'
+          : 'tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition';
+      });
+
+      if (tabId === 'tab-solver') {
+        runScheduleSolver();
+      }
+    }
+
+    function updateHeaderStats() {
+      const eligibleCourses = state.curriculum.filter(s => isSubjectEligible(s));
+      const viableOfferings = state.offerings.filter(o => getOfferingStatus(o).viable);
+
+      document.getElementById('badge-completed-count').textContent = state.completedCodes.length;
+      document.getElementById('badge-offerings-count').textContent = state.offerings.length;
+      document.getElementById('badge-blocked-count').textContent = state.blockedSlots.length;
+      document.getElementById('badge-results-count').textContent = state.generatedCombinations.length;
+
+      document.getElementById('stat-eligible-courses').textContent = eligibleCourses.length;
+      document.getElementById('stat-viable-offerings').textContent = viableOfferings.length;
+      document.getElementById('stat-priority-count').textContent = state.priorityCodes.length;
+    }
+
+    function refreshAllViews() {
+      populateSubjectSelects();
+      renderCurriculum();
+      renderOfferings();
+      renderBlockedGrid();
+      runScheduleSolver();
+      updateHeaderStats();
+    }
+
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+    }
+
+    function exportBackup() {
+      const dataStr = JSON.stringify({
+        app: 'GradeSmart UFCI-MG 2027-1',
+        exportedAt: new Date().toISOString(),
+        curriculum: state.curriculum,
+        completedCodes: state.completedCodes,
+        priorityCodes: state.priorityCodes,
+        offerings: state.offerings,
+        blockedSlots: state.blockedSlots
+      }, null, 2);
+
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `gradesmart-ufci-2027-1-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON baixado!', 'indigo');
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed.curriculum) && Array.isArray(parsed.offerings)) {
+            state.curriculum = parsed.curriculum;
+            state.completedCodes = parsed.completedCodes || [];
+            state.priorityCodes = parsed.priorityCodes || [];
+            state.offerings = parsed.offerings;
+            state.blockedSlots = parsed.blockedSlots || [];
+            saveState();
+            refreshAllViews();
+            showToast('Backup restaurado com sucesso!', 'emerald');
+          } else {
+            showToast('Arquivo JSON inválido.', 'rose');
+          }
+        } catch (err) {
+          showToast('Erro ao ler arquivo JSON.', 'rose');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function resetToDefault2027() {
+      localStorage.removeItem(STORAGE_KEY);
+      loadState();
+      refreshAllViews();
+      showToast('Restaurado para o padrão oficial 2027-1!', 'amber');
+    }
+
+    function showToast(message, color = 'indigo') {
+      const container = document.getElementById('toast-container');
+      const colorClasses = {
+        indigo: 'bg-indigo-600 text-white border-indigo-400/30',
+        emerald: 'bg-emerald-600 text-white border-emerald-400/30',
+        rose: 'bg-rose-600 text-white border-rose-400/30',
+        amber: 'bg-amber-600 text-white border-amber-400/30',
+        slate: 'bg-slate-800 text-slate-100 border-slate-700'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl text-xs font-semibold shadow-xl border ${colorClasses[color] || colorClasses.indigo} transition-all duration-300 transform translate-y-2 opacity-0`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      refreshAllViews();
+      switchTab('tab-subjects');
+    });
+  </script>
+</body>
+</html>
